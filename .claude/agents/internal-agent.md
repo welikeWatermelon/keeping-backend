@@ -11,7 +11,7 @@ model: sonnet
 ## 시작 전 필독
 1. `domain/internal/CLAUDE.md`
 2. 상대편(소비자): `qr-service/.../acl/CLAUDE.md`
-3. Nginx 라우팅: `gateway/nginx.conf` — `/internal/*` 외부 차단
+3. Nginx 라우팅: `nginx/nginx.conf` — `/internal/*` 외부 차단
 
 ## 핵심 규칙 요약
 - 모든 `/internal/*` 엔드포인트는 `X-Internal-Auth: {INTERNAL_AUTH_TOKEN}` 검증.

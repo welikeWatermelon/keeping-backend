@@ -591,7 +591,7 @@ public void recoverMenuDelete(Exception e, Long menuId, Long storeId) {
 
 ### Step 1: Nginx - /internal 경로 차단
 
-**파일**: `gateway/nginx.conf`
+**파일**: `nginx/nginx.conf`
 
 ```nginx
 // Line 22-30: /internal 경로 차단 추가
@@ -752,7 +752,7 @@ import com.ssafy.keeping.domain.internal.exception.InternalApiAuthException;
 
 | 파일 | 변경 유형 | 주요 변경 |
 |------|----------|----------|
-| `gateway/nginx.conf` | 수정 | `/internal` 경로 403 차단 |
+| `nginx/nginx.conf` | 수정 | `/internal` 경로 403 차단 |
 | `monolith/src/.../InternalApiAuthException.java` | **신규** | 인증 실패 전용 예외 클래스 |
 | `monolith/src/.../GlobalExceptionHandler.java` | 수정 | 401 응답 핸들러 추가 |
 | `monolith/src/.../InternalWalletController.java` | 수정 | `InternalApiAuthException` 사용 |
@@ -792,7 +792,7 @@ import com.ssafy.keeping.domain.internal.exception.InternalApiAuthException;
 
 | 파일 경로 | Phase | 변경 유형 |
 |----------|-------|----------|
-| `gateway/nginx.conf` | 3 | 수정 |
+| `nginx/nginx.conf` | 3 | 수정 |
 
 ---
 

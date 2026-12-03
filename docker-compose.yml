@@ -1,8 +1,8 @@
-# docker-compose.msa.yml
-# MSA 버전 - Nginx Gateway + QR Service 포함
+# docker-compose.yml
+# EC2 1대 배포 — Nginx Gateway + Monolith + QR Service
 #
 # 사용법:
-#   docker compose -f docker-compose.msa.yml up -d
+#   docker compose up -d
 #
 # 구성:
 #   - nginx: API Gateway (포트 80)
@@ -163,7 +163,7 @@ services:
 
   # ==========================================
   # Prometheus (observability 프로파일)
-  # 기동: docker compose -f docker-compose.msa.yml --profile observability up -d
+  # 기동: docker compose --profile observability up -d
   # ==========================================
   prometheus:
     image: prom/prometheus:latest

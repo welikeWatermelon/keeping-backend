@@ -141,17 +141,12 @@ backend/
 │   ├── loadtest/          IndexBenchmarkController
 │   └── security/          JwtAuthenticationFilter (monolith 동일 시크릿)
 │
-├── gateway/nginx.conf     API Gateway 라우팅
+├── docker-compose.yml     EC2 1대 배포 (nginx + monolith + qr-service + mysql + redis)
+├── nginx/nginx.conf       API Gateway 라우팅
 ├── monitoring/            Prometheus / Grafana
 ├── mysql/init/            초기화 SQL (docker-compose 자동 로드)
-├── k6/                    부하테스트 3세트
-│   ├── prepayment/        선결제 집중 부하
-│   ├── performance-comparison/  캐시 모드 비교
-│   └── aws-loadtest/      원격 EC2 부하
-├── deploy/                서비스별 배포 compose (monolith/nginx/qr-service/redis)
-├── wiremock/              외부 API 모킹 (Toss 등)
-├── docker-compose.msa.yml MSA 전체 실행
-└── docs/                  아키텍처/패턴/운영/포트폴리오 문서
+├── k6/                    부하테스트 스크립트
+└── docs/                  아키텍처/패턴/운영/문서
 ```
 
 ### 2-3. 서비스 간 통신 원칙

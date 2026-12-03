@@ -17,7 +17,7 @@
 | Tracing | Micrometer Tracing + Brave (B3 헤더) | `RestTemplate` 자동 계측 |
 | Logging | Logback + MDC | 패턴에 `traceId`/`spanId` 포함 |
 | Scrape | Prometheus 컨테이너 (observability 프로파일) | `monitoring/prometheus.yml` |
-| 시각화 | Grafana 컨테이너 (observability 프로파일) | `docker-compose.msa.yml` |
+| 시각화 | Grafana 컨테이너 (observability 프로파일) | `docker-compose.yml` |
 | 샘플링 | 개발 1.0 / 운영 권장 0.1 | `application.yml` `management.tracing.sampling.probability` |
 
 이미 정의되어 사용 중인 커스텀 게이지 ([`qr-service/.../config/MetricsConfig.java`](../../qr-service/src/main/java/com/ssafy/keeping/qr/config/MetricsConfig.java)):
@@ -391,7 +391,7 @@ docker logs backend-monolith-1 backend-qr-service-1 2>&1 | grep "$PUBLIC_ID"
 | 3 | Grafana 대시보드 2종 import (Service Split Health / Payment Integrity) | `monitoring/grafana/dashboards/` (신규) |
 | 4 | AlertManager 룰 + 알람 채널 (Slack 등) | `monitoring/alerts.yml`, `alertmanager.yml` |
 | 5 | 운영 sampling 0.1 + 로그 컨벤션(`intentPublicId`/`idempotencyKey` 항상 포함) | `application-prod.yml`, 로깅 가이드 |
-| 6 (선택) | Loki + Promtail — Grafana에서 traceId 클릭 → 양쪽 서비스 로그 조회 | `docker-compose.msa.yml` 확장 |
+| 6 (선택) | Loki + Promtail — Grafana에서 traceId 클릭 → 양쪽 서비스 로그 조회 | `docker-compose.yml` 확장 |
 | 7 (선택) | Tempo/Zipkin — 트레이스 시각화 | 서비스 수가 3개 이상이 되면 도입 |
 
 Phase 2~4는 **서비스 무중단** 으로 적용 가능하며, 이게 갖춰지면 본 문서의 두 시나리오가 모두 사람 눈으로 잡힌다.

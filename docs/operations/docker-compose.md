@@ -45,8 +45,8 @@ services:
     # http://localhost:80 → nginx 컨테이너
 
     volumes:
-      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
-    # ./gateway/nginx.conf 파일을
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    # ./nginx/nginx.conf 파일을
     # 컨테이너의 /etc/nginx/nginx.conf로 마운트
     # :ro = read-only (컨테이너가 수정 못함)
 

@@ -39,7 +39,7 @@ CPQR(Customer-Presented QR) 결제를 담당하는 **별도 Spring Boot 서비�
 # Docker 이미지 (backend 루트에서)
 (cd qr-service && ./gradlew clean bootJar -x test)
 docker build -t qr-service ./qr-service
-# 또는 docker-compose.msa.yml 의 build: context: ./qr-service 로 자동 빌드
+# 또는 docker-compose.yml 의 build: context: ./qr-service 로 자동 빌드
 ```
 
 헬스체크 `GET :8082/actuator/health`, 메트릭 `/actuator/prometheus`, Swagger `/swagger-ui.html`.

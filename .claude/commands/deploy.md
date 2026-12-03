@@ -78,29 +78,29 @@ cd ~/keeping-backend
 git pull
 
 # monolith 이미지만 다시 빌드해서 올릴 때
-docker compose -f docker-compose.msa.yml pull
-docker compose -f docker-compose.msa.yml up -d --no-deps monolith
+docker compose  pull
+docker compose  up -d --no-deps monolith
 
 # 전체 재기동
-docker compose -f docker-compose.msa.yml up -d
+docker compose  up -d
 
 # observability (Prometheus + Grafana) 포함
-docker compose -f docker-compose.msa.yml --profile observability up -d
+docker compose  --profile observability up -d
 ```
 
 ## 배포 후 검증
 
 ```bash
 # 서비스 상태 확인
-docker compose -f docker-compose.msa.yml ps
+docker compose  ps
 
 # 헬스체크
 curl http://localhost:80/actuator/health      # nginx → monolith
 curl http://localhost:8082/actuator/health    # qr-service (내부)
 
 # 로그 확인
-docker compose -f docker-compose.msa.yml logs -f monolith
-docker compose -f docker-compose.msa.yml logs -f qr-service
+docker compose  logs -f monolith
+docker compose  logs -f qr-service
 
 # Prometheus 메트릭 확인
 curl http://localhost:9090/api/v1/query?query=payment_uncertain_count
@@ -110,10 +110,10 @@ curl http://localhost:9090/api/v1/query?query=payment_uncertain_count
 
 ```bash
 # 이전 이미지로 롤백
-docker compose -f docker-compose.msa.yml stop monolith
+docker compose  stop monolith
 docker pull {DOCKER_USERNAME}/keeping-backend:previous-tag
-# docker-compose.msa.yml의 image 태그 변경 후
-docker compose -f docker-compose.msa.yml up -d monolith
+# docker-compose.yml의 image 태그 변경 후
+docker compose  up -d monolith
 ```
 
 ## Grafana 대시보드 설정

@@ -33,10 +33,10 @@
 
 - **monolith** (`monolith/src/main/java/com/ssafy/keeping/`): 인증, 회원, 매장/메뉴, 선결제, 지갑, 알림, 통계, OCR, 정산
 - **qr-service** (`qr-service/src/main/java/com/ssafy/keeping/qr/`): QR 토큰 발급, CPQR 결제 의도 생성/승인, 결제 복구 스케줄러
-- **Nginx** (`gateway/nginx.conf`): API Gateway 역할 — 경로 기반 라우팅, `/internal/*` 외부 차단, 인증이 필요 없는 경로(`/auth/login`, `/oauth2`, `/login/oauth2`, `/api/loadtest`) 분기.
+- **Nginx** (`nginx/nginx.conf`): API Gateway 역할 — 경로 기반 라우팅, `/internal/*` 외부 차단, 인증이 필요 없는 경로(`/auth/login`, `/oauth2`, `/login/oauth2`, `/api/loadtest`) 분기.
   - **주의**: 현재 conf는 `listen 80`만 있고 TLS 종료 없음. HTTPS는 상위 LB/ALB에서 처리하는 구조로 보임.
 - **DB/Redis는 서비스별 독립 (공유 아님)**: 실제 2-EC2 배포(`deploy/*`)에서는 monolith가 `keeping-mysql`(DB `ssafy_fintech_db`)+`keeping-redis`, qr-service가 `qr-mysql`(DB `payment_service`)+`qr-redis`를 각각 **별도 인스턴스**로 사용한다. 두 서비스 간 데이터 동기화는 공유 저장소가 아니라 **REST/Webhook(HTTP) + `X-Internal-Auth`** 로만 이뤄진다 (예: monolith의 Store/Menu 변경이 webhook으로 qr에 전달되어 qr가 자기 `qr-redis` 캐시에 저장). 
-  - **주의**: `docker-compose.msa.yml`은 단일 호스트에 MySQL 1대(논리 DB 2개)+Redis 1대를 띄우는 **로컬·테스트용 올인원** 구성이며, 프로덕션 토폴로지가 아니다. "공유 DB/Redis"는 이 msa compose 한정 얘기일 뿐 실제 배포와 다르다. 따라서 **두 서비스 간 공유 트랜잭션·공유 Redis 락은 존재하지 않는다** — 정합성은 전적으로 멱등성·보상(복구) 설계에 의존.
+  - **주의**: `docker-compose.yml`은 단일 호스트에 MySQL 1대(논리 DB 2개)+Redis 1대를 띄우는 **로컬·테스트용 올인원** 구성이며, 프로덕션 토폴로지가 아니다. "공유 DB/Redis"는 이 msa compose 한정 얘기일 뿐 실제 배포와 다르다. 따라서 **두 서비스 간 공유 트랜잭션·공유 Redis 락은 존재하지 않는다** — 정합성은 전적으로 멱등성·보상(복구) 설계에 의존.
 
 ## 기술 스택
 
@@ -78,7 +78,7 @@ cp .env.example .env   # 값 채우기 (JWT_SECRET, TOSS_SECRET_KEY, AWS_* 등)
 (cd monolith && ./gradlew clean bootJar -x test)
 (cd qr-service && ./gradlew clean bootJar -x test)
 docker build -t $DOCKER_USERNAME/keeping-backend:latest ./monolith
-docker compose -f docker-compose.msa.yml up -d   # qr-service는 compose에서 자동 빌드
+docker compose -f docker-compose.yml up -d   # qr-service는 compose에서 자동 빌드
 ```
 
 - Nginx: `http://localhost:80`
@@ -99,9 +99,9 @@ docker compose -f docker-compose.msa.yml up -d   # qr-service는 compose에서 �
 | `MYSQL_ROOT_PASSWORD` | ○ | MySQL root 비밀번호 (기본 `1234`) |
 | `MYSQL_DATABASE` | ○ | 모놀리식용 DB (`.env.example` 기본 `keeping`. **단 `application-prod.yml`의 DB URL 기본값은 `ssafy_fintech_db` — 실제 배포에서는 `SPRING_DATASOURCE_URL`로 반드시 오버라이드**) |
 | `JWT_SECRET` | ○ | HS256 서명키(Base64 권장, 256bit↑). 두 서비스 공유 |
-| `TOSS_SECRET_KEY` | ○ | 토스페이먼츠 시크릿 키. `.env.example`은 플레이스홀더(`test_sk_xxxxxxxxxx...`), `application.yml`/`docker-compose.msa.yml`은 실제 테스트 키(`test_sk_Gv6LjeKD8aBnMEWAZA0Y3wYxAdXy`) 기본값. 배포 시 실키로 반드시 덮어쓸 것 |
+| `TOSS_SECRET_KEY` | ○ | 토스페이먼츠 시크릿 키. `.env.example`은 플레이스홀더(`test_sk_xxxxxxxxxx...`), `application.yml`/`docker-compose.yml`은 실제 테스트 키(`test_sk_Gv6LjeKD8aBnMEWAZA0Y3wYxAdXy`) 기본값. 배포 시 실키로 반드시 덮어쓸 것 |
 | `INTERNAL_AUTH_TOKEN` | ○ | qr-service ↔ monolith `/internal/*` 호출용. `X-Internal-Auth` 헤더로 전송. **`.env.example`에는 누락되어 있음** — 로컬/배포 시 수동으로 `.env`에 추가해야 함. 미설정 시 하드코딩 기본값 `internal-service-token-12345`로 동작 |
-| `AWS_ACCESS_KEY` / `AWS_SECRET_KEY` / `AWS_REGION` / `AWS_S3_BUCKET` | △ | 이미지 업로드 사용 시. **기본 리전 주의**: `application.yml`은 `ap-southeast-2`, `docker-compose.msa.yml` 환경변수 기본값은 `ap-northeast-2` — 배포 시 명시적으로 설정할 것 |
+| `AWS_ACCESS_KEY` / `AWS_SECRET_KEY` / `AWS_REGION` / `AWS_S3_BUCKET` | △ | 이미지 업로드 사용 시. **기본 리전 주의**: `application.yml`은 `ap-southeast-2`, `docker-compose.yml` 환경변수 기본값은 `ap-northeast-2` — 배포 시 명시적으로 설정할 것 |
 | `CLOVA_OCR_URL` / `CLOVA_OCR_SECRET` / `CLOVA_TEMPLATE_IDS` | △ | 사업자등록증 OCR 사용 시 |
 | `OPENAI_API_KEY` / `OPENAI_API_URL` / `OPENAI_MODEL` | △ | 메뉴판 OCR 사용 시 |
 | `FE_BASE_URL` | ○ | 프론트 URL (OAuth 콜백 리다이렉트 등) |
@@ -181,14 +181,11 @@ backend/
 ├── qr-service/                          (Spring Boot app, 포트 8081 — 독립 Gradle 프로젝트)
 │   ├── src/main/java/com/ssafy/keeping/qr/   (acl / common / config / domain / loadtest / security)
 │   └── build.gradle, settings.gradle, Dockerfile, gradlew
-├── gateway/nginx.conf                   (리버스 프록시)
-├── docker-compose.msa.yml               (배포 전체 — nginx, monolith, qr-service, mysql, redis)
-├── docker-compose.yml                   (wiremock 전용)
-├── monitoring/                          (Prometheus, Grafana)
-├── wiremock/                            (외부 API 모킹)
-├── k6/                                  (부하테스트 — prepayment / performance-comparison / aws-loadtest 3세트)
-├── deploy/                              (배포 구성 — monolith / nginx / qr-service / redis)
+├── docker-compose.yml                   (배포 전체 — nginx, monolith, qr-service, mysql, redis)
+├── nginx/nginx.conf                     (리버스 프록시)
 ├── mysql/init/                          (MySQL 초기화 SQL, compose에서 자동 로드)
+├── monitoring/                          (Prometheus, Grafana)
+├── k6/                                  (부하테스트 스크립트)
 └── docs/                                (설계 문서)
 ```
 

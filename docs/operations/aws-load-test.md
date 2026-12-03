@@ -143,11 +143,11 @@ chmod 600 .env
 
 ### 5.2 `docker-compose.yml` (두 서비스 + DB + Redis + Nginx)
 
-기본 구성은 리포의 `backend/docker-compose.msa.yml`을 그대로 SCP 전송해서 쓰면 된다.
+기본 구성은 리포의 `backend/docker-compose.yml`을 그대로 SCP 전송해서 쓰면 된다.
 
 ```bash
-scp -i keeping-loadtest-key.pem backend/docker-compose.msa.yml ec2-user@<PUBLIC_IP>:~/app/
-scp -i keeping-loadtest-key.pem -r backend/gateway ec2-user@<PUBLIC_IP>:~/app/
+scp -i keeping-loadtest-key.pem backend/docker-compose.yml ec2-user@<PUBLIC_IP>:~/app/
+scp -i keeping-loadtest-key.pem -r backend/nginx ec2-user@<PUBLIC_IP>:~/app/
 ```
 
 ---
@@ -157,9 +157,9 @@ scp -i keeping-loadtest-key.pem -r backend/gateway ec2-user@<PUBLIC_IP>:~/app/
 ```bash
 cd ~/app
 
-docker compose -f docker-compose.msa.yml pull   # 이미지 내려받기
-docker compose -f docker-compose.msa.yml up -d  # 백그라운드 실행
-docker compose -f docker-compose.msa.yml ps
+docker compose pull   # 이미지 내려받기
+docker compose up -d  # 백그라운드 실행
+docker compose ps
 
 # 헬스체크
 curl http://localhost/health          # Nginx
@@ -170,7 +170,7 @@ curl http://localhost:8082/actuator/health  # qr-service (expose만 돼 있으�
 로그 감시는 별도 탭에서:
 
 ```bash
-docker compose -f docker-compose.msa.yml logs -f
+docker compose logs -f
 docker stats --no-stream
 ```
 
@@ -282,7 +282,7 @@ AWS Billing → Budgets → $5 정도로 설정하고 80% 도달 시 메일 알�
 - [ ] 이미지 2개 Docker Hub에 푸시
 - [ ] EC2 t3.medium 기동
 - [ ] Docker / Compose 설치
-- [ ] `.env`, `docker-compose.msa.yml`, `gateway/nginx.conf` 업로드
+- [ ] `.env`, `docker-compose.yml`, `nginx/nginx.conf` 업로드
 - [ ] `docker compose up -d` 헬스 OK
 - [ ] k6 smoke 성공
 - [ ] 타겟 시나리오 실행 + JSON 결과 저장

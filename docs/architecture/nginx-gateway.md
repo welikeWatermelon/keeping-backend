@@ -2,7 +2,7 @@
 
 ## 1. 역할
 
-`gateway/nginx.conf`는 단일 진입점으로 다음 세 가지를 담당한다.
+`nginx/nginx.conf`는 단일 진입점으로 다음 세 가지를 담당한다.
 
 1. **경로 기반 라우팅** — `/api/qr`, `/cpqr/*/initiate`, `/payments/*/approve`, `/api/payments/intent/*` 는 `qr-service:8082`로, 나머지는 `monolith:8080`으로.
 2. **`/internal/*` 외부 차단** — 403 Forbidden을 Nginx 레벨에서 즉시 반환.
@@ -10,7 +10,7 @@
 
 JWT 검증은 Nginx에서 수행하지 않고 각 서비스가 **직접 검증**한다. Nginx는 `Authorization` 헤더를 투명하게 전달하는 역할만 한다.
 
-## 2. 라우팅 규칙 (실제 `gateway/nginx.conf` 기준)
+## 2. 라우팅 규칙 (실제 `nginx/nginx.conf` 기준)
 
 | 경로 | 인증 | 대상 | 비고 |
 |---|---|---|---|
@@ -109,7 +109,7 @@ docker exec keeping-nginx tail -f /var/log/nginx/error.log | grep -i error
 
 ### 헬스체크
 
-`docker-compose.msa.yml`에서 Nginx 컨테이너 헬스체크는 `wget -qO- http://localhost/health` 로 정의되어 있다.
+`docker-compose.yml`에서 Nginx 컨테이너 헬스체크는 `wget -qO- http://localhost/health` 로 정의되어 있다.
 
 ## 6. 자주 겪는 문제
 
@@ -123,6 +123,6 @@ docker exec keeping-nginx tail -f /var/log/nginx/error.log | grep -i error
 
 ## 7. 관련 문서
 
-- 실제 설정: `../../gateway/nginx.conf`
+- 실제 설정: `../../nginx/nginx.conf`
 - 내부 통신 전반: [service-communication.md](./service-communication.md)
 - 인증 상세: [jwt-authentication.md](./jwt-authentication.md)

@@ -12,7 +12,7 @@ model: sonnet
 - `qr-service/src/main/resources/application*.yml` 의 동일 블록
 - `qr-service/src/main/java/com/ssafy/keeping/qr/config/MetricsConfig.java`
 - 각 서비스의 `MeterRegistry` 사용부 (예: `PaymentRecoveryService` 의 `payment_recovery_attempts_total`)
-- `docker-compose.msa.yml` 의 `observability` 프로파일(prometheus/grafana 서비스)
+- `docker-compose.yml` 의 `observability` 프로파일(prometheus/grafana 서비스)
 
 ## 시작 전 필독
 1. `docs/patterns/observability.md` — 스택 개요, Zipkin 의도적 비활성 근거, 권장 샘플링/알람 예시

@@ -54,8 +54,7 @@ HTTPS는 Nginx에 직접 설정되어 있지 않으며 상위 로드밸런서(AL
 C:/keeping/
 ├── backend/                            # 백엔드 저장소 루트 (.git, .gitignore 위치)
 │   ├── CLAUDE.md, README.md
-│   ├── docker-compose.msa.yml          # MSA 전체 실행
-│   ├── docker-compose.yml              # wiremock 전용(외부 API 모킹)
+│   ├── docker-compose.yml              # EC2 1대 배포용 (nginx + monolith + qr-service + mysql + redis)
 │   │
 │   ├── monolith/                       # 독립 Spring Boot 프로젝트 (포트 8080)
 │   │   ├── build.gradle, settings.gradle, Dockerfile
@@ -76,12 +75,10 @@ C:/keeping/
 │   │       ├── config/, security/, common/
 │   │       └── loadtest/
 │   │
-│   ├── gateway/nginx.conf              # API Gateway 라우팅
+│   ├── nginx/nginx.conf                # API Gateway 라우팅
 │   ├── monitoring/                     # Prometheus/Grafana 설정
 │   ├── mysql/init/                     # MySQL 초기화 SQL (docker-compose가 자동 로드)
 │   ├── k6/                             # 부하테스트 3세트 (prepayment/performance-comparison/aws-loadtest)
-│   ├── deploy/                         # 서비스별 배포 compose (monolith/nginx/qr-service/redis)
-│   ├── wiremock/                       # 외부 API 모킹
 │   └── docs/                           # 본 문서 포함
 │
 └── frontend/                           # Next.js 프론트엔드 (별도 애플리케이션)

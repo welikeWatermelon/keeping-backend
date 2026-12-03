@@ -13,7 +13,7 @@ model: sonnet
 - `.github/workflows/` — `deploy-monolith.yml`, `deploy-qr-service.yml`
 - `deploy/server-a/` (신규 작성 예정) — monolith + mysql + redis + nginx 용 docker-compose, nginx.conf, .env.example
 - `deploy/server-b/` (신규 작성 예정) — qr-service + mysql + redis 용 docker-compose, .env.example
-- `gateway/nginx.conf` — 단일 호스트 기준의 현 라우팅. 분리 배포 시 server-a 의 nginx.conf 로 복제·수정
+- `nginx/nginx.conf` — 단일 호스트 기준의 현 라우팅. 분리 배포 시 server-a 의 nginx.conf 로 복제·수정
 - `monolith/Dockerfile`, `qr-service/Dockerfile` — 변경은 최소화. 빌드 컨텍스트만 손볼 것
 - `mysql/init/` — 02-keeping-test-data.sql 은 운영 init 디렉토리에 절대 두지 말 것
 - 두 서비스의 `application-prod.yml` — env 변수 매핑 확인 (절대 값 직접 작성 금지)
@@ -24,7 +24,7 @@ model: sonnet
 2. 루트 `CLAUDE.md` — 환경변수 표, 프로필, 두 서비스 토폴로지
 3. `monolith/.../domain/internal/CLAUDE.md` — 두 서비스 사이 호출 계약 (X-Internal-Auth, /internal/* 라우팅)
 4. `qr-service/CLAUDE.md` 의 환경변수 섹션 — `MONOLITH_URL`, `JWT_SECRET`, `INTERNAL_AUTH_TOKEN`
-5. 현재 `gateway/nginx.conf` — 라우팅 분기 6종 (`/api/qr`, `/cpqr/*/initiate`, `/payments/*/approve`, `/api/payments/intent/*`, `/internal` 차단, 나머지 monolith)
+5. 현재 `nginx/nginx.conf` — 라우팅 분기 6종 (`/api/qr`, `/cpqr/*/initiate`, `/payments/*/approve`, `/api/payments/intent/*`, `/internal` 차단, 나머지 monolith)
 
 ## 작업 시작 시 사용자에게 우선 물을 것
 

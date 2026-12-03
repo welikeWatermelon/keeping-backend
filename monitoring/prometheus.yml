@@ -2,7 +2,7 @@ global:
   scrape_interval: 15s
 
 scrape_configs:
-  # docker-compose.msa.yml 의 'observability' 프로파일로 Prometheus 를 기동하는 경우 기준.
+  # docker-compose.yml 의 'observability' 프로파일로 Prometheus 를 기동하는 경우 기준.
   # 로컬 호스트에서 서비스를 띄우고 Prometheus 만 Docker 인 경우에는
   # targets 값을 host.docker.internal:8080 / host.docker.internal:8082 로 교체.
   - job_name: 'monolith'
