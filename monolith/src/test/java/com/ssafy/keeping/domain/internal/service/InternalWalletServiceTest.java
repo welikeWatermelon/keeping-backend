@@ -190,7 +190,7 @@ class InternalWalletServiceTest {
       when(balanceRepository.lockByWalletIdAndStoreId(walletId, storeId))
           .thenReturn(Optional.of(WalletStoreBalance.builder().balance(0L).build()));
       when(transactionRepository.save(any(Transaction.class))).thenReturn(savedRefundTx);
-      when(walletLedgerService.restoreLotsByOriginalTx(eq(originalTx), eq(savedRefundTx)))
+      when(walletLedgerService.restoreLotsByOriginalTx(eq(originalTx), eq(savedRefundTx), any()))
           .thenReturn(amount);
 
       RefundResponse response = sut.processRefund(walletId, request);
@@ -224,12 +224,12 @@ class InternalWalletServiceTest {
       when(balanceRepository.lockByWalletIdAndStoreId(walletId, storeId))
           .thenReturn(Optional.of(WalletStoreBalance.builder().balance(0L).build()));
       when(transactionRepository.save(any(Transaction.class))).thenReturn(savedRefundTx);
-      when(walletLedgerService.restoreLotsByOriginalTx(eq(originalTx), eq(savedRefundTx)))
+      when(walletLedgerService.restoreLotsByOriginalTx(eq(originalTx), eq(savedRefundTx), any()))
           .thenReturn(amount);
 
       sut.processRefund(walletId, request);
 
-      verify(walletLedgerService).restoreLotsByOriginalTx(originalTx, savedRefundTx);
+      verify(walletLedgerService).restoreLotsByOriginalTx(eq(originalTx), eq(savedRefundTx), any());
     }
 
     @Test
@@ -252,7 +252,7 @@ class InternalWalletServiceTest {
       when(balanceRepository.lockByWalletIdAndStoreId(walletId, storeId))
           .thenReturn(Optional.of(WalletStoreBalance.builder().balance(0L).build()));
       when(transactionRepository.save(any(Transaction.class))).thenReturn(savedRefundTx);
-      when(walletLedgerService.restoreLotsByOriginalTx(eq(originalTx), eq(savedRefundTx)))
+      when(walletLedgerService.restoreLotsByOriginalTx(eq(originalTx), eq(savedRefundTx), any()))
           .thenReturn(2000L); // 3000 != 2000
 
       assertThatThrownBy(() -> sut.processRefund(walletId, request))
@@ -283,7 +283,7 @@ class InternalWalletServiceTest {
 
       assertThat(response.isSuccess()).isFalse();
       assertThat(response.getMessage()).contains("다른 결제가 진행 중");
-      verify(walletLedgerService, never()).restoreLotsByOriginalTx(any(), any());
+      verify(walletLedgerService, never()).restoreLotsByOriginalTx(any(), any(), any());
       verify(transactionRepository, never()).save(any(Transaction.class));
     }
   }

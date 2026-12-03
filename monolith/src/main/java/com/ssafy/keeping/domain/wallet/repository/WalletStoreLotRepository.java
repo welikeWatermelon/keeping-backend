@@ -43,6 +43,7 @@ public interface WalletStoreLotRepository extends JpaRepository<WalletStoreLot, 
                AND l.lot_status = 'ACTIVE'
                AND l.expired_at <= :now
                AND l.expired_settled_at IS NULL
+             ORDER BY l.expired_at ASC, l.lot_id ASC
                FOR UPDATE SKIP LOCKED
             """,
       nativeQuery = true)
@@ -73,13 +74,15 @@ public interface WalletStoreLotRepository extends JpaRepository<WalletStoreLot, 
       @Param("transaction") Transaction transaction);
 
   // 개인 LOT 소진용: FIFO + 행잠금
+  // 락 순서 결정성: acquiredAt 만으로는 동값(TRANSFER_IN lot 은 원본 acquiredAt 을 복사한다)이 다수 생겨
+  // 잠금 순서가 비결정적이 된다. lotId 타이브레이커로 전 트랜잭션이 같은 순서로 잠그도록 고정한다.
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query(
       """
        select l from WalletStoreLot l
        where l.wallet.walletId = :walletId
          and l.store.storeId  = :storeId
-       order by l.acquiredAt asc
+       order by l.acquiredAt asc, l.lotId asc
     """)
   List<WalletStoreLot> lockAllByWalletIdAndStoreIdOrderByAcquiredAt(
       @Param("walletId") Long walletId, @Param("storeId") Long storeId);

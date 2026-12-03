@@ -21,6 +21,7 @@ public class LedgerMetrics {
   public static final String CAUSE_LOT_SHORTFALL = "lot_shortfall";
   public static final String CAUSE_EXPIRY_CLAMP = "expiry_clamp";
   public static final String CAUSE_RECONCILE = "reconcile";
+  public static final String CAUSE_RESTORE_TO_EXPIRED_LOT = "restore_to_expired_lot";
 
   // ---- Gauge backing fields (strong references) ----
   private final AtomicLong expiryBacklogGauge = new AtomicLong(0);

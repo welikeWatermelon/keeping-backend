@@ -16,6 +16,7 @@ public interface WalletLotMoveRepository extends JpaRepository<WalletLotMove, Lo
 
   List<WalletLotMove> findByLot_LotId(Long lotId);
 
+  // 락 순서 결정성: lot 을 항상 lot_id 오름차순으로 잠근다 (정렬이 없으면 잠금 순서가 비결정적).
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @QueryHints({
     @QueryHint(name = "jakarta.persistence.lock.timeout", value = "5000"),
@@ -27,6 +28,7 @@ public interface WalletLotMoveRepository extends JpaRepository<WalletLotMove, Lo
         from WalletLotMove m
         join fetch m.lot l
         where m.transaction.transactionId = :txId
+        order by l.lotId asc
     """)
   List<WalletLotMove> findAllByTransactionIdWithLotLock(@Param("txId") Long txId);
 }

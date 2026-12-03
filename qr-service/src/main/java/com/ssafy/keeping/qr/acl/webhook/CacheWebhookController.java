@@ -12,8 +12,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * 캐시 Webhook 컨트롤러 모놀리스에서 Store/Menu 변경 시 Push 방식으로 캐시 갱신 X-Cache-Version 헤더로 단조 version 비교 — 재정렬·중복
- * 방어
+ * 캐시 Webhook 컨트롤러. 모놀리스에서 Store/Menu 변경이 커밋되면 Push 방식으로 캐시를 갱신한다. X-Cache-Version 은 엔티티
+ * {@code @Version}(DB 반영 순서)이고, 저장된 버전보다 클 때만 반영해 순서 뒤바뀜·중복을 막는다(Lua 로 원자적 비교).
  */
 @Slf4j
 @RestController
@@ -42,11 +42,16 @@ public class CacheWebhookController {
     internalAuthValidator.validate(authToken);
 
     if (store != null) {
-      storeCacheRepository.saveIfNewer(storeId, store, version);
-      log.info("Store 캐시 갱신 via webhook: storeId={}, version={}", storeId, version);
+      boolean saved = storeCacheRepository.saveIfNewer(storeId, store, version);
+      log.info(
+          "Store 캐시 갱신 via webhook: storeId={}, version={}, saved={}", storeId, version, saved);
     } else {
-      storeCacheRepository.evictIfNewer(storeId, version);
-      log.info("Store 캐시 삭제 via webhook: storeId={}, version={}", storeId, version);
+      boolean evicted = storeCacheRepository.evictIfNewer(storeId, version);
+      log.info(
+          "Store 캐시 삭제 via webhook: storeId={}, version={}, evicted={}",
+          storeId,
+          version,
+          evicted);
     }
 
     return ResponseEntity.ok().build();
@@ -65,15 +70,19 @@ public class CacheWebhookController {
               required = false,
               defaultValue = "0")
           long version,
+      // 삭제 웹훅에만 붙는다 — 매장별 메뉴 목록에서 이 메뉴를 빼는 데 쓴다.
+      @RequestParam(value = "storeId", required = false) Long storeId,
       @RequestBody(required = false) MenuResponse menu) {
     internalAuthValidator.validate(authToken);
 
     if (menu != null) {
-      menuCacheRepository.saveIfNewer(menuId, menu, version);
-      log.info("Menu 캐시 갱신 via webhook: menuId={}, version={}", menuId, version);
+      boolean saved = menuCacheRepository.saveIfNewer(menuId, menu, version);
+      log.info(
+          "Menu 캐시 갱신 via webhook: menuId={}, version={}, saved={}", menuId, version, saved);
     } else {
-      menuCacheRepository.evictIfNewer(menuId, version);
-      log.info("Menu 캐시 삭제 via webhook: menuId={}, version={}", menuId, version);
+      boolean evicted = menuCacheRepository.evictIfNewer(menuId, storeId, version);
+      log.info(
+          "Menu 캐시 삭제 via webhook: menuId={}, version={}, evicted={}", menuId, version, evicted);
     }
 
     return ResponseEntity.ok().build();

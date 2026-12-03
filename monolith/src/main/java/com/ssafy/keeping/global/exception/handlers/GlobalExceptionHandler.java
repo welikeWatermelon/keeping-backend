@@ -11,6 +11,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -156,6 +157,23 @@ public class GlobalExceptionHandler {
 
     return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
         .body(ApiResponse.error(e.getMessage(), HttpStatus.UNAUTHORIZED.value()));
+  }
+
+  // 3-2. 낙관 락 충돌 — 같은 행을 다른 요청이 먼저 수정해 커밋함 (@Version 불일치, UPDATE 0행)
+  //      재시도하면 먼저 저장한 수정을 덮어쓰게 되므로 자동 재시도하지 않고 409로 알린다.
+  @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+  public ResponseEntity<ApiResponse<Void>> handleOptimisticLock(
+      ObjectOptimisticLockingFailureException e, HttpServletRequest request) {
+    log.warn(
+        "Optimistic lock conflict at {}: entity={}, id={}",
+        request.getRequestURI(),
+        e.getPersistentClassName(),
+        e.getIdentifier());
+
+    return ResponseEntity.status(HttpStatus.CONFLICT)
+        .body(
+            ApiResponse.error(
+                "다른 곳에서 먼저 수정되었습니다. 새로고침 후 다시 시도해 주세요.", HttpStatus.CONFLICT.value()));
   }
 
   // 4. 커스텀 예외

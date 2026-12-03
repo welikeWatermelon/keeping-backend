@@ -32,7 +32,11 @@ public class IdempotencyService {
   @Qualifier("canonicalObjectMapper")
   private final ObjectMapper canonicalObjectMapper;
 
-  /** 멱등키 '선점 또는 로드' */
+  /**
+   * 멱등키 '선점 또는 로드' — INSERT IGNORE 패턴.
+   * INSERT IGNORE로 삽입을 시도하고, 중복 시(affected=0) SELECT로 기존 행을 로드한다.
+   * DataIntegrityViolationException이 발생하지 않아 트랜잭션 오염 없음.
+   */
   @Transactional
   public IdemBegin beginOrLoad(
       IdemActorType actorType,
@@ -41,24 +45,26 @@ public class IdempotencyService {
       String path,
       UUID keyUuid,
       byte[] bodyHash) {
-    Optional<IdempotencyKey> existing =
-        idempotencyKeyRepository.findByActorTypeAndActorIdAndPathAndKeyUuid(
-            actorType, actorId, path, keyUuid);
 
-    if (existing.isPresent()) return new IdemBegin(existing.get(), false);
+    byte[] keyUuidBytes = uuidToBytes(keyUuid);
+    int affected =
+        idempotencyKeyRepository.insertIgnoreInProgress(
+            keyUuidBytes, actorType.name(), actorId, method, path, bodyHash);
 
-    IdempotencyKey idem =
-        IdempotencyKey.builder()
-            .keyUuid(keyUuid)
-            .actorType(actorType)
-            .actorId(actorId)
-            .method(method)
-            .path(path)
-            .bodyHash(bodyHash)
-            .status(IdemStatus.IN_PROGRESS)
-            .createdAt(LocalDateTime.now(clock))
-            .build();
-    return new IdemBegin(idempotencyKeyRepository.save(idem), true);
+    IdempotencyKey row =
+        idempotencyKeyRepository
+            .findByActorTypeAndActorIdAndPathAndKeyUuid(actorType, actorId, path, keyUuid)
+            .orElseThrow(
+                () -> new RuntimeException("INSERT IGNORE 후 행 조회 실패: keyUuid=" + keyUuid));
+
+    return new IdemBegin(row, affected > 0);
+  }
+
+  private static byte[] uuidToBytes(UUID uuid) {
+    java.nio.ByteBuffer bb = java.nio.ByteBuffer.wrap(new byte[16]);
+    bb.putLong(uuid.getMostSignificantBits());
+    bb.putLong(uuid.getLeastSignificantBits());
+    return bb.array();
   }
 
   /** 요청 본문(bodyHash) 충돌 여부 확인 */

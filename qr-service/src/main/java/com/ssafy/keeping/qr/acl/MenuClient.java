@@ -191,6 +191,34 @@ public class MenuClient {
     return Optional.ofNullable(menu);
   }
 
+  /**
+   * 매장의 메뉴 전체를 원본(모놀리스)에서 조회한다. 캐시에는 저장하지 않는다 — 저장과 매장 메뉴 목록 교체는 호출하는 쪽
+   * (OwnerMenuService)이 한다. 다른 빈에서 호출해야 서킷브레이커·재시도 프록시가 적용된다.
+   */
+  @CircuitBreaker(name = "menuClient", fallbackMethod = "fetchStoreMenusFallback")
+  @Retry(name = "menuClient", fallbackMethod = "fetchStoreMenusFallback")
+  public List<MenuResponse> fetchStoreMenusFromMonolith(Long storeId) {
+    log.debug("매장 메뉴 조회 - 모놀리스 호출: storeId={}", storeId);
+    String url = monolithUrl + "/internal/menus/by-store/{storeId}";
+
+    HttpHeaders headers = internalHeaderProvider.createHeaders();
+
+    ResponseEntity<List<MenuResponse>> response =
+        restTemplate.exchange(
+            url,
+            HttpMethod.GET,
+            new HttpEntity<>(headers),
+            new ParameterizedTypeReference<List<MenuResponse>>() {},
+            storeId);
+
+    return response.getBody() != null ? response.getBody() : Collections.emptyList();
+  }
+
+  private List<MenuResponse> fetchStoreMenusFallback(Long storeId, Throwable t) {
+    log.error("Menu 서비스 Fallback 호출 (매장 메뉴): storeId={}, error={}", storeId, t.getMessage());
+    throw new CustomException(ErrorCode.MENU_SERVICE_UNAVAILABLE, t);
+  }
+
   private List<MenuResponse> fetchFromMonolithFallback(List<Long> menuIds, Throwable t) {
     log.error("Menu 서비스 Fallback 호출: menuIds={}, error={}", menuIds, t.getMessage());
     throw new CustomException(ErrorCode.MENU_SERVICE_UNAVAILABLE, t);

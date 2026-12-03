@@ -61,4 +61,15 @@ public class Transaction {
   @Column(name = "refund_status")
   @lombok.Setter
   private RefundStatus refundStatus;
+
+  /**
+   * REFUND_PENDING forward recovery 재시도 횟수.
+   *
+   * <p>RefundRecoveryService 가 건을 선점할 때 조건부 UPDATE(CAS)로 증가시킨다 — 다중 인스턴스에서 같은 건을 동시에 집는 것을 막는 선점
+   * 토큰이자 무한 재시도를 막는 한도 카운터다.
+   */
+  @Column(name = "refund_retry_count", nullable = false)
+  @lombok.Setter
+  @Builder.Default
+  private int refundRetryCount = 0;
 }

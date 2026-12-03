@@ -78,12 +78,43 @@ public interface MenuRepository extends JpaRepository<Menu, Long> {
 
   int deleteAllByStore_StoreId(Long storeId);
 
-  /** 전체 활성 메뉴 조회 (Cache Warming용) */
+  List<Menu> findAllByStore_StoreId(Long storeId);
+
+  /** 전체 활성 메뉴 조회 (Cache Warming용). 캐시 DTO 에 카테고리 이름이 들어가서 함께 읽는다. */
   @Query(
       """
     select m from Menu m
+    join fetch m.category
     where m.active = true
       and m.deletedAt is null
     """)
   List<Menu> findAllActiveMenus();
+
+  /** 매장의 삭제되지 않은 메뉴 전체 (결제 서버 매장별 메뉴 캐시 재적재용, 비활성 포함) */
+  @Query(
+      """
+    select m from Menu m
+    join fetch m.category
+    where m.store.storeId = :storeId
+      and m.deletedAt is null
+    """)
+  List<Menu> findAllWithCategoryByStoreId(@Param("storeId") Long storeId);
+
+  /** 메뉴 일괄 조회 (결제 서버 캐시 미스 보충용) */
+  @Query(
+      """
+    select m from Menu m
+    join fetch m.category
+    where m.menuId in :menuIds
+    """)
+  List<Menu> findAllWithCategoryByMenuIdIn(@Param("menuIds") List<Long> menuIds);
+
+  /** 단일 메뉴 조회 (결제 서버 캐시 미스 보충용) */
+  @Query(
+      """
+    select m from Menu m
+    join fetch m.category
+    where m.menuId = :menuId
+    """)
+  Optional<Menu> findWithCategoryByMenuId(@Param("menuId") Long menuId);
 }

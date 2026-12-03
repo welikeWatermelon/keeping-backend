@@ -46,4 +46,12 @@ public class FundsResponse {
         .errorCode("FUNDS_CHANGED_BY_OTHER_PAYMENT")
         .build();
   }
+
+  public static FundsResponse preempted() {
+    return FundsResponse.builder()
+        .sufficient(false)
+        .policyOk(true)
+        .errorCode("CAPTURE_PREEMPTED")
+        .build();
+  }
 }

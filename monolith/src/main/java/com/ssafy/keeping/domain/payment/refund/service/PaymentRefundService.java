@@ -196,9 +196,11 @@ public class PaymentRefundService {
     balance.addBalance(original.getAmount());
 
     // LOT 복원: WalletLedgerService로 위임 (합계 검증은 호출자 책임)
-    long sumRestore = walletLedgerService.restoreLotsByOriginalTx(original, cancelTx);
+    // H-8: 이미 잠긴 balance를 넘긴다 — 만료 Lot으로 복원되지 못한 몫은 위에서 더한 balance에서 되돌려
+    //      SUM(ACTIVE lot.amount_remaining) == balance 불변식을 유지한다.
+    long sumRestore = walletLedgerService.restoreLotsByOriginalTx(original, cancelTx, balance);
 
-    // LOT 합계 == 결제금액 확인
+    // LOT 합계 == 결제금액 확인 (실제 복원액 + 만료 스킵액 기준)
     if (sumRestore != original.getAmount()) {
       throw new CustomException(ErrorCode.FUNDS_INVARIANT_VIOLATION);
     }

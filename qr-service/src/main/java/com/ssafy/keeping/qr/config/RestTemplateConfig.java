@@ -1,5 +1,7 @@
 package com.ssafy.keeping.qr.config;
 
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.binder.httpcomponents.hc5.PoolingHttpClientConnectionManagerMetricsBinder;
 import org.apache.hc.client5.http.config.ConnectionConfig;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
@@ -29,6 +31,16 @@ import org.springframework.web.client.RestTemplate;
  */
 @Configuration
 public class RestTemplateConfig {
+
+  /**
+   * 풀 게이지(httpcomponents.httpclient.pool.*) 등록용. 이게 없으면 pending/leased 를 실측할 방법이
+   * 없어 "커넥션 풀이 병목인가"를 추론으로만 답하게 된다.
+   */
+  private final MeterRegistry meterRegistry;
+
+  public RestTemplateConfig(MeterRegistry meterRegistry) {
+    this.meterRegistry = meterRegistry;
+  }
 
   // --- 타임아웃 ---
   @Value("${rest-template.connect-timeout:3000}")
@@ -115,6 +127,7 @@ public class RestTemplateConfig {
    */
   private RestTemplate buildPooled(
       RestTemplateBuilder builder,
+      String poolName,
       int connectMs,
       int readMs,
       int crtMs,
@@ -142,6 +155,11 @@ public class RestTemplateConfig {
             .setDefaultConnectionConfig(connectionConfig)
             .build();
 
+    // 풀별 게이지 등록 — httpcomponents.httpclient.pool.{total.max,total.connections,
+    // total.pending,route.max.default} 가 httpclient.pool.name={poolName} 태그로 나온다.
+    // Prometheus 이름: httpcomponents_httpclient_pool_*
+    new PoolingHttpClientConnectionManagerMetricsBinder(connManager, poolName).bindTo(meterRegistry);
+
     RequestConfig requestConfig =
         RequestConfig.custom()
             .setConnectionRequestTimeout(Timeout.ofMilliseconds(crtMs))
@@ -167,14 +185,20 @@ public class RestTemplateConfig {
   @Primary
   public RestTemplate restTemplate(RestTemplateBuilder builder) {
     return buildPooled(
-        builder, connectTimeout, readTimeout, readCrt, readMaxPerRoute, readMaxTotal);
+        builder, "read", connectTimeout, readTimeout, readCrt, readMaxPerRoute, readMaxTotal);
   }
 
   /** 쓰기 작업용 — Fail-Fast (2s/3s) + write 전용 풀, CRT 500ms */
   @Bean("writeRestTemplate")
   public RestTemplate writeRestTemplate(RestTemplateBuilder builder) {
     return buildPooled(
-        builder, writeConnectTimeout, writeReadTimeout, writeCrt, writeMaxPerRoute, writeMaxTotal);
+        builder,
+        "write",
+        writeConnectTimeout,
+        writeReadTimeout,
+        writeCrt,
+        writeMaxPerRoute,
+        writeMaxTotal);
   }
 
   /** 복구 작업용 — 여유 타임아웃 (5s/10s) + recovery 전용 풀 */
@@ -182,6 +206,7 @@ public class RestTemplateConfig {
   public RestTemplate recoveryRestTemplate(RestTemplateBuilder builder) {
     return buildPooled(
         builder,
+        "recovery",
         recoveryConnectTimeout,
         recoveryReadTimeout,
         recoveryCrt,
@@ -193,6 +218,12 @@ public class RestTemplateConfig {
   @Bean("slackRestTemplate")
   public RestTemplate slackRestTemplate(RestTemplateBuilder builder) {
     return buildPooled(
-        builder, slackConnectTimeout, slackReadTimeout, slackCrt, slackMaxPerRoute, slackMaxTotal);
+        builder,
+        "slack",
+        slackConnectTimeout,
+        slackReadTimeout,
+        slackCrt,
+        slackMaxPerRoute,
+        slackMaxTotal);
   }
 }

@@ -85,6 +85,8 @@ public class SecurityConfig {
                     .permitAll()
                     .requestMatchers("/cpqr/*/initiate")
                     .hasRole("OWNER")
+                    .requestMatchers("/api/qr/stores/*/menus", "/api/qr/stores/*/menus/refresh")
+                    .hasRole("OWNER")
                     .requestMatchers("/payments/*/approve")
                     .hasRole("CUSTOMER")
                     .anyRequest()

@@ -128,7 +128,8 @@ public class StoreService {
     Store saved = storeRepository.save(store);
 
     // 트랜잭션 커밋 성공 후에만 캐시 삭제 webhook 발행
-    TxUtils.afterCommit(() -> webhookPublisher.publishStoreDelete(storeId));
+    // 상태 변경 UPDATE 가 flush 되면서 올라간 @Version 을 커밋 후 시점에 읽어 보낸다.
+    TxUtils.afterCommit(() -> webhookPublisher.publishStoreDelete(storeId, saved.getVersion()));
 
     return StoreResponseDto.fromEntity(saved);
   }

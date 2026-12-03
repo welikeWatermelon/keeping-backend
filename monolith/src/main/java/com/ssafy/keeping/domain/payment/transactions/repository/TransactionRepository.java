@@ -1,15 +1,19 @@
 package com.ssafy.keeping.domain.payment.transactions.repository;
 
+import com.ssafy.keeping.domain.charge.constant.RefundStatus;
 import com.ssafy.keeping.domain.payment.transactions.constant.TransactionType;
 import com.ssafy.keeping.domain.payment.transactions.model.Transaction;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.QueryHint;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.QueryHints;
 import org.springframework.data.repository.query.Param;
@@ -315,6 +319,76 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     """)
   boolean existsByRefTxIdAndType(
       @Param("refTxId") Long refTxId, @Param("type") TransactionType type);
+
+  // ============== REFUND_PENDING forward recovery 용 ==============
+
+  /**
+   * forward recovery 대상(취소 Saga Phase B 미확정 건) 조회.
+   *
+   * <p>refundStatus 가 REFUND_PENDING 인 건만 집는다 — 이미 REFUND_DONE / REFUND_PERMANENT_FAILED /
+   * REFUND_FAILED 로 확정된 건은 애초에 결과에 들어오지 않는다. retryCount 상한과 조회 기간(since)으로 대상 폭발을 막는다.
+   * transactionUniqueNo(= 토스 paymentKey) 가 없으면 재호출할 방법이 없으므로 제외한다.
+   */
+  @Query(
+      """
+        select t
+        from Transaction t
+        where t.transactionType = :type
+          and t.refundStatus = :status
+          and t.refundRetryCount < :maxRetry
+          and t.transactionUniqueNo is not null
+          and t.createdAt >= :since
+        order by t.createdAt asc
+    """)
+  List<Transaction> findRefundRecoveryTargets(
+      @Param("type") TransactionType type,
+      @Param("status") RefundStatus status,
+      @Param("maxRetry") int maxRetry,
+      @Param("since") LocalDateTime since,
+      Pageable pageable);
+
+  /**
+   * 재시도 건 선점(CAS) — refundRetryCount 를 조건부로 1 증가시킨다.
+   *
+   * <p>ShedLock 에 더해 두는 2차 방어선이다. (status, retryCount) 를 함께 검사하므로 두 인스턴스가 동시에 같은 건을 집어도 UPDATE 에
+   * 성공하는 쪽은 하나뿐이고, 실패한 쪽(0 반환)은 PG 호출 없이 건너뛴다. 그 사이 다른 경로가 건을 확정(REFUND_DONE 등)했다면 status 조건에서
+   * 걸러진다.
+   *
+   * @return 1 = 선점 성공, 0 = 이미 다른 인스턴스가 집었거나 상태가 변경됨
+   */
+  @Modifying(clearAutomatically = true, flushAutomatically = true)
+  @Query(
+      """
+        update Transaction t
+        set t.refundRetryCount = t.refundRetryCount + 1
+        where t.transactionId = :id
+          and t.refundStatus = :expectedStatus
+          and t.refundRetryCount = :expectedRetryCount
+    """)
+  int claimRefundRetry(
+      @Param("id") Long id,
+      @Param("expectedStatus") RefundStatus expectedStatus,
+      @Param("expectedRetryCount") int expectedRetryCount);
+
+  /**
+   * 아직 REFUND_PENDING 인 건에 한해 종단 상태로 전이한다.
+   *
+   * <p>이미 확정된 건을 되돌리지 않도록 status 를 조건에 둔다.
+   *
+   * @return 1 = 전이 성공, 0 = 이미 다른 경로가 확정함
+   */
+  @Modifying(clearAutomatically = true, flushAutomatically = true)
+  @Query(
+      """
+        update Transaction t
+        set t.refundStatus = :newStatus
+        where t.transactionId = :id
+          and t.refundStatus = :expectedStatus
+    """)
+  int updateRefundStatusIfMatches(
+      @Param("id") Long id,
+      @Param("expectedStatus") RefundStatus expectedStatus,
+      @Param("newStatus") RefundStatus newStatus);
 
   /** 이 원거래(refTxId)를 참조하는 특정 타입의 트랜잭션 단건 조회(우호적 재생용) */
   @Query(

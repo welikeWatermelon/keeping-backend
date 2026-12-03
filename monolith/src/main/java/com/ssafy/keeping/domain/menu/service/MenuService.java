@@ -174,11 +174,14 @@ public class MenuService {
       throw new CustomException(ErrorCode.OWNER_NOT_MATCH);
 
     Menu menu = validMenu(menusId, storeId);
+    // 소프트 삭제 UPDATE 가 version 을 1 올린다(@SQLDelete). 메모리의 엔티티에는 반영되지 않으므로 +1 을 직접 계산한다.
+    long deleteVersion = menu.getVersion() + 1;
 
-    menuRepository.deleteById(menusId);
+    menuRepository.delete(menu);
 
     // 트랜잭션 커밋 성공 후에만 캐시 삭제 webhook 발행
-    TxUtils.afterCommit(() -> webhookPublisher.publishMenuDelete(menusId));
+    TxUtils.afterCommit(
+        () -> webhookPublisher.publishMenuDelete(menusId, storeId, deleteVersion));
   }
 
   public void deleteAllMenu(Long ownerId, Long storeId) {
@@ -188,7 +191,15 @@ public class MenuService {
     if (!store.getOwner().getOwnerId().equals(owner.getOwnerId()))
       throw new CustomException(ErrorCode.OWNER_NOT_MATCH);
 
-    menuRepository.deleteAllByStore_StoreId(storeId);
+    // 하나씩 소프트 삭제하고, 커밋 후 결제 서버 캐시에서도 지운다.
+    List<Menu> menus = menuRepository.findAllByStore_StoreId(storeId);
+    for (Menu menu : menus) {
+      Long menuId = menu.getMenuId();
+      long deleteVersion = menu.getVersion() + 1;
+      menuRepository.delete(menu);
+      TxUtils.afterCommit(
+          () -> webhookPublisher.publishMenuDelete(menuId, storeId, deleteVersion));
+    }
   }
 
   private Owner validOwner(Long ownerId) {

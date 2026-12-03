@@ -3,6 +3,8 @@ package com.ssafy.keeping.qr.acl;
 import com.ssafy.keeping.qr.acl.dto.FundsCaptureRequest;
 import com.ssafy.keeping.qr.acl.dto.FundsResponse;
 import com.ssafy.keeping.qr.acl.dto.PaymentCheckResponse;
+import com.ssafy.keeping.qr.acl.dto.PreemptRequest;
+import com.ssafy.keeping.qr.acl.dto.PreemptResponse;
 import com.ssafy.keeping.qr.acl.dto.RefundRequest;
 import com.ssafy.keeping.qr.acl.dto.RefundResponse;
 import com.ssafy.keeping.qr.acl.dto.WalletBalanceResponse;
@@ -178,6 +180,35 @@ public class WalletClient {
   }
 
   // ========== 복구용 메서드 (recoveryRestTemplate 사용) ==========
+
+  /**
+   * 복구 선점 — 캡처와 동일한 멱등키로 CANCELLED 톰스톤을 INSERT IGNORE.
+   * recoveryRestTemplate 사용 (10초 타임아웃, 재시도 3회)
+   */
+  @CircuitBreaker(name = "walletClientRecovery", fallbackMethod = "preemptForRecoveryFallback")
+  @Retry(name = "walletClientRecovery", fallbackMethod = "preemptForRecoveryFallback")
+  public PreemptResponse preemptForRecovery(PreemptRequest request) {
+    String url = monolithUrl + "/internal/payments/preempt";
+
+    HttpHeaders headers = internalHeaderProvider.createHeaders();
+    headers.set("Content-Type", "application/json");
+
+    ResponseEntity<PreemptResponse> response =
+        recoveryRestTemplate.exchange(
+            url, HttpMethod.POST, new HttpEntity<>(request, headers), PreemptResponse.class);
+
+    return response.getBody();
+  }
+
+  private PreemptResponse preemptForRecoveryFallback(PreemptRequest request, Throwable t) {
+    log.error(
+        "복구 선점 Fallback 호출: customerId={}, captureKey={}, error={}",
+        request.getCustomerId(),
+        request.getCaptureKeyUuid(),
+        t.getMessage());
+    throw new CustomException(ErrorCode.WALLET_SERVICE_UNAVAILABLE, t);
+  }
+
 
   /**
    * 결제 상태 확인 - 복구용 - recoveryRestTemplate 사용 (10초 타임아웃) - 재시도 허용 (maxAttempts: 3) - 트랜잭션 외부에서 호출해야

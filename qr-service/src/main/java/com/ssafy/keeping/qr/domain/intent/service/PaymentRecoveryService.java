@@ -1,7 +1,8 @@
 package com.ssafy.keeping.qr.domain.intent.service;
 
 import com.ssafy.keeping.qr.acl.WalletClient;
-import com.ssafy.keeping.qr.acl.dto.PaymentCheckResponse;
+import com.ssafy.keeping.qr.acl.dto.PreemptRequest;
+import com.ssafy.keeping.qr.acl.dto.PreemptResponse;
 import com.ssafy.keeping.qr.acl.dto.RefundRequest;
 import com.ssafy.keeping.qr.acl.dto.RefundResponse;
 import com.ssafy.keeping.qr.common.alert.AlertService;
@@ -147,17 +148,66 @@ public class PaymentRecoveryService {
     }
   }
 
-  /** 외부 API 호출 수행 (트랜잭션 없음) - recoveryRestTemplate 사용 (10초 타임아웃) - 재시도 3회 허용 */
+  /**
+   * 외부 API 호출 수행 (트랜잭션 없음)
+   * 선점-후-행동(preempt-then-act) 패턴:
+   * 1. INSERT IGNORE로 CANCELLED 톰스톤 선점 시도
+   * 2. 선점 성공 → 캡처 미도착, 안전하게 취소 가능
+   * 3. 선점 실패 → 기존 행 상태에 따라 분기 (DONE→환불, IN_PROGRESS→재시도 대기)
+   */
   private RecoveryResult performExternalRecovery(PaymentIntent intent, String idempotencyKey) {
-    // 1. 실제 결제 여부 확인 (복구용 메서드 사용)
-    PaymentCheckResponse checkResult = walletClient.checkPaymentForRecovery(idempotencyKey);
+    // 1. 선점 시도: 캡처와 동일한 멱등키로 CANCELLED 톰스톤 INSERT IGNORE
+    PreemptRequest preemptRequest =
+        PreemptRequest.builder()
+            .customerId(intent.getCustomerId())
+            .walletId(intent.getWalletId())
+            .storeId(intent.getStoreId())
+            .captureKeyUuid(idempotencyKey)
+            .build();
 
-    if (checkResult == null || !checkResult.isExists()) {
-      log.info("결제 미발생 확인: intentId={}", intent.getIntentId());
-      return RecoveryResult.noPaymentFound("결제 미발생 확인 - 복구 완료");
+    PreemptResponse preemptResult = walletClient.preemptForRecovery(preemptRequest);
+
+    if (preemptResult == null) {
+      return RecoveryResult.refundFailed("선점 응답 없음");
     }
 
-    // 2. 결제가 존재하면 환불 처리 (복구용 메서드 사용)
+    // 2. 선점 성공 → 캡처가 아직 도착하지 않음, 톰스톤이 이후 캡처를 차단
+    if (preemptResult.isPreempted()) {
+      log.info("복구 선점 성공 (캡처 미도착): intentId={}", intent.getIntentId());
+      return RecoveryResult.noPaymentFound("선점 성공 - 캡처 미도착 확인, 톰스톤으로 차단");
+    }
+
+    // 3. 선점 실패 → 기존 행 상태에 따라 분기
+    String existingStatus = preemptResult.getExistingStatus();
+
+    if ("IN_PROGRESS".equals(existingStatus)) {
+      log.info("캡처 진행 중 - 다음 주기에 재시도: intentId={}", intent.getIntentId());
+      return RecoveryResult.refundFailed("캡처 진행 중 - 재시도 필요");
+    }
+
+    if ("CANCELLED".equals(existingStatus)) {
+      log.info("이미 선점됨: intentId={}", intent.getIntentId());
+      return RecoveryResult.noPaymentFound("이미 선점 완료 - 캡처 미도착");
+    }
+
+    if ("DONE".equals(existingStatus)) {
+      // 캡처가 완료됨 → 환불 필요
+      Long transactionId = preemptResult.getTransactionId();
+      if (transactionId == null) {
+        log.info("캡처 DONE이나 txId 없음 (잔액 부족 등): intentId={}", intent.getIntentId());
+        return RecoveryResult.noPaymentFound("캡처 DONE, 실제 차감 없음 (txId null)");
+      }
+
+      log.info("캡처 완료 확인 - 환불 진행: intentId={}, txId={}", intent.getIntentId(), transactionId);
+      return performRefund(intent, transactionId);
+    }
+
+    log.warn("알 수 없는 선점 결과: intentId={}, status={}", intent.getIntentId(), existingStatus);
+    return RecoveryResult.refundFailed("알 수 없는 상태: " + existingStatus);
+  }
+
+  /** 캡처 완료된 결제에 대한 환불 처리 */
+  private RecoveryResult performRefund(PaymentIntent intent, Long transactionId) {
     String refundIdempotencyKey = generateRefundIdempotencyKey(intent);
 
     RefundRequest refundRequest =
@@ -165,7 +215,7 @@ public class PaymentRecoveryService {
             .walletId(intent.getWalletId())
             .storeId(intent.getStoreId())
             .amount(intent.getAmount())
-            .originalTransactionId(checkResult.getTransactionId())
+            .originalTransactionId(transactionId)
             .reason("UNCERTAIN 상태 자동 복구")
             .build();
 
@@ -201,18 +251,31 @@ public class PaymentRecoveryService {
                   .findById(intentId)
                   .orElseThrow(() -> new RuntimeException("PaymentIntent not found: " + intentId));
 
-          // 동시성 보호: 이미 처리된 경우 스킵
-          if (fresh.getStatus() != PaymentStatus.UNCERTAIN) {
+          // 동시성 보호: UNCERTAIN 또는 만료된 PENDING만 처리, 그 외 스킵
+          if (fresh.getStatus() != PaymentStatus.UNCERTAIN
+              && fresh.getStatus() != PaymentStatus.PENDING) {
             log.info("이미 처리됨 - 스킵: intentId={}, status={}", intentId, fresh.getStatus());
             return;
           }
 
           if (result.isSuccess()) {
-            fresh.markRolledBack(LocalDateTime.now(), result.getNote());
+            if (fresh.getStatus() == PaymentStatus.UNCERTAIN) {
+              fresh.markRolledBack(LocalDateTime.now(), result.getNote());
+            } else {
+              // 만료 PENDING → CANCELED (PENDING→CANCELED 전이는 허용됨)
+              fresh.markCanceled(LocalDateTime.now());
+              fresh.setRecoveryNote(result.getNote());
+            }
             paymentIntentRepository.save(fresh);
-            log.info("복구 결과 저장 완료: intentId={}", intentId);
+            log.info("복구 결과 저장 완료: intentId={}, fromStatus={}", intentId, fresh.getStatus());
           } else if (result.isPermanentFailure()) {
-            fresh.markRecoveryFailed(LocalDateTime.now(), result.getNote());
+            if (fresh.getStatus() == PaymentStatus.UNCERTAIN) {
+              fresh.markRecoveryFailed(LocalDateTime.now(), result.getNote());
+            } else {
+              // 만료 PENDING 영구 실패 — CANCELED로 전이하고 실패 사유 기록
+              fresh.markCanceled(LocalDateTime.now());
+              fresh.setRecoveryNote("복구 영구 실패: " + result.getNote());
+            }
             paymentIntentRepository.save(fresh);
             log.error("[RECOVERY_FAILED] intentId={} - 수동 확인 필요", intentId);
           } else {
@@ -237,7 +300,7 @@ public class PaymentRecoveryService {
         });
   }
 
-  /** 최대 재시도 초과 시 RECOVERY_FAILED 전이 */
+  /** 최대 재시도 초과 시 RECOVERY_FAILED 또는 CANCELED 전이 */
   private void markMaxRetryExceeded(Long intentId, int retryCount) {
     transactionTemplate.executeWithoutResult(
         status -> {
@@ -245,12 +308,22 @@ public class PaymentRecoveryService {
               paymentIntentRepository
                   .findById(intentId)
                   .orElseThrow(() -> new RuntimeException("PaymentIntent not found: " + intentId));
-          if (fresh.getStatus() != PaymentStatus.UNCERTAIN) {
+
+          if (fresh.getStatus() != PaymentStatus.UNCERTAIN
+              && fresh.getStatus() != PaymentStatus.PENDING) {
             log.info("이미 처리됨 - 스킵: intentId={}, status={}", intentId, fresh.getStatus());
             return;
           }
+
           String reason = "최대 재시도 횟수 초과 (" + retryCount + "회)";
-          fresh.markRecoveryFailed(LocalDateTime.now(), reason);
+
+          if (fresh.getStatus() == PaymentStatus.UNCERTAIN) {
+            fresh.markRecoveryFailed(LocalDateTime.now(), reason);
+          } else {
+            // 만료 PENDING → CANCELED
+            fresh.markCanceled(LocalDateTime.now());
+            fresh.setRecoveryNote(reason);
+          }
           paymentIntentRepository.save(fresh);
           log.error(
               "[MAX_RETRY_EXCEEDED] intentId={} retryCount={} - 수동 확인 필요", intentId, retryCount);

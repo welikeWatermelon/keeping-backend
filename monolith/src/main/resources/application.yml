@@ -100,6 +100,18 @@ fcm:
   service-account-file: classpath:firebase/keeping-firebase-adminsdk.json
   project-id: "keeping-6130e"
 
+# 충전(선결제) 취소 Saga — REFUND_PENDING forward recovery
+# 포인트는 회수됐으나 PG 환불이 미확정인 건을 주기적으로 다시 환불 시도한다.
+# (기본값은 코드에도 동일하게 박혀 있으므로 이 블록을 지워도 동작한다)
+charge:
+  refund-recovery:
+    enabled: true            # 끄면 스케줄러 빈 자체가 생성되지 않는다 (비상 시에만 false)
+    fixed-delay-ms: 60000    # 1분 주기. 이전 회차 종료 후 대기(fixedDelay) — PG 지연 시 겹치지 않음
+    initial-delay-ms: 30000  # 기동 직후 30초 유예 (커넥션풀/Redis 준비 대기)
+    max-retry-count: 10      # 재시도 한도. 초과 시 REFUND_FAILED(종단) 전이 — 무한 재시도 금지
+    batch-size: 50           # 1회차 최대 처리 건수
+    lookback-days: 7         # 조회 기간. 이보다 오래된 건은 수동 처리 대상
+
 # 지갑 원장 (Wallet-Ledger) 설정
 wallet:
   expiry:

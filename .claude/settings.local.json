@@ -59,7 +59,12 @@
       "Bash(iconv -f UTF-16LE -t UTF-8 \"k6/performance-comparison/results/02-none-idle.log\")",
       "Bash(iconv -f UTF-16LE -t UTF-8 \"k6/performance-comparison/results/04-none-load-QR.log\")",
       "Bash(./gradlew compileJava)",
-      "Bash(git reset:*)"
+      "Bash(git reset:*)",
+      "Bash(./gradlew compileTestJava -x test)",
+      "Bash(mysql -u root -pssafy -h localhost -P 3306 -e \"SELECT 1\")",
+      "Bash(cmd.exe:*)",
+      "Bash(/c/Windows/System32/cmd.exe:*)",
+      "Bash(/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe:*)"
     ]
   },
   "hooks": {

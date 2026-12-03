@@ -138,6 +138,7 @@ CREATE TABLE `stores` (
   `updated_at`     DATETIME(3)   NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
                                     ON UPDATE CURRENT_TIMESTAMP(3),
   `deleted_at`     DATETIME(3)   NULL,
+  `version`        BIGINT        NOT NULL DEFAULT 0,   -- 낙관 락 버전 (@Version) / 캐시 웹훅 버전
 
   PRIMARY KEY (`store_id`),
 
@@ -217,6 +218,7 @@ CREATE TABLE `menus` (
   `updated_at`    DATETIME(3)   NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
                                    ON UPDATE CURRENT_TIMESTAMP(3),
   `deleted_at`    DATETIME(3)   NULL,                                -- 소프트 삭제
+  `version`       BIGINT        NOT NULL DEFAULT 0,                  -- 낙관 락 버전 (@Version) / 캐시 웹훅 버전
 
   PRIMARY KEY (`menu_id`),
 
@@ -295,6 +297,11 @@ CREATE TABLE `transactions` (
   `created_at`          DATETIME(3)    NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   `transaction_unique_no` VARCHAR(50)    NULL,                            -- 가상은행망 결제 고유번호(충전만 사용)
   `ref_tx_id`           BIGINT         NULL,      						-- 취소 시 원거래 참조(CHARGE 또는 USE)
+  -- 충전 취소 Saga(Phase B) 의 PG 환불 상태. Entity: Transaction.refundStatus
+  -- NULL = 취소 거래가 아니거나 PG 환불 개념이 없는 거래
+  `refund_status`       VARCHAR(32)    NULL,                            -- REFUND_PENDING|REFUND_DONE|REFUND_PERMANENT_FAILED|REFUND_FAILED
+  -- REFUND_PENDING forward recovery 재시도 횟수 (선점 CAS 토큰 겸 한도 카운터)
+  `refund_retry_count`  INT            NOT NULL DEFAULT 0,
 
   PRIMARY KEY (`transaction_id`),
 
@@ -321,7 +328,10 @@ CREATE TABLE `transactions` (
   ),
 
   UNIQUE KEY `uq_tx_id_store` (`transaction_id`, `store_id`),
-  UNIQUE KEY `uq_charge_unique` (`transaction_type`, `transaction_unique_no`)
+  UNIQUE KEY `uq_charge_unique` (`transaction_type`, `transaction_unique_no`),
+
+  -- forward recovery 스케줄러 스캔용: refund_status='REFUND_PENDING' 인 극소수 행만 골라낸다
+  KEY `idx_tx_refund_recovery` (`refund_status`, `transaction_type`, `created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE `wallet_store_lot` (
@@ -509,7 +519,7 @@ CREATE TABLE `idempotency_keys` (
   `method`           VARCHAR(10)   NOT NULL,                                   -- POST/PUT/...
   `path`             VARCHAR(255)  NOT NULL,                                   -- API 경로
   `body_hash`        VARBINARY(32) NOT NULL,                                   -- 정규화 바디
-  `status`           ENUM('IN_PROGRESS','DONE') NOT NULL DEFAULT 'IN_PROGRESS',
+  `status`           ENUM('IN_PROGRESS','DONE','CANCELLED') NOT NULL DEFAULT 'IN_PROGRESS',
   `http_status`      INT   		   NULL,                                       -- 최초 응답 코드
   `response_json`    JSON          NULL,                                       -- 최초 응답 원문(리플레이)
   `intent_public_id` BINARY(16)    NULL,                                       -- 관련 리소스 공개 ID

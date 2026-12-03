@@ -1,6 +1,8 @@
 package com.ssafy.keeping.domain.internal.controller;
 
 import com.ssafy.keeping.domain.internal.dto.PaymentCheckResponse;
+import com.ssafy.keeping.domain.internal.dto.PreemptRequest;
+import com.ssafy.keeping.domain.internal.dto.PreemptResponse;
 import com.ssafy.keeping.domain.internal.service.InternalAuthValidator;
 import com.ssafy.keeping.domain.internal.service.InternalPaymentService;
 import com.ssafy.keeping.global.constants.HttpHeaderConstants;
@@ -28,6 +30,21 @@ public class InternalPaymentController {
     internalAuthValidator.validate(authToken);
 
     PaymentCheckResponse response = internalPaymentService.checkPayment(idempotencyKey);
+    return ResponseEntity.ok(response);
+  }
+
+  /**
+   * 복구 선점 — 캡처와 동일한 멱등키로 CANCELLED 톰스톤을 INSERT IGNORE.
+   * 선점 성공 시 이후 도착하는 캡처 요청을 차단한다.
+   */
+  @PostMapping("/preempt")
+  public ResponseEntity<PreemptResponse> preemptCapture(
+      @RequestBody PreemptRequest request,
+      @RequestHeader(value = HttpHeaderConstants.X_INTERNAL_AUTH, required = false)
+          String authToken) {
+    internalAuthValidator.validate(authToken);
+
+    PreemptResponse response = internalPaymentService.preemptCapture(request);
     return ResponseEntity.ok(response);
   }
 }

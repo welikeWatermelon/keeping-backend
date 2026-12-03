@@ -72,14 +72,15 @@ public class QrServiceWebhookPublisher {
       retryFor = {RestClientException.class, ResourceAccessException.class},
       maxAttempts = 4,
       backoff = @Backoff(delay = 1000, multiplier = 2))
-  public void publishStoreDelete(Long storeId) {
+  public void publishStoreDelete(Long storeId, Long version) {
     if (!webhookEnabled) {
       log.debug("Webhook 비활성화됨, Store 캐시 삭제 Push 스킵: storeId={}", storeId);
       return;
     }
 
     String url = qrServiceUrl + "/internal/cache/stores/" + storeId;
-    long deleteVersion = System.currentTimeMillis();
+    // 매장 삭제는 상태 변경(UPDATE)이라 @Version 이 이미 올라가 있다. 그 값을 그대로 보낸다.
+    long deleteVersion = version;
 
     HttpHeaders headers = createHeaders();
     headers.set(HttpHeaderConstants.X_CACHE_VERSION, String.valueOf(deleteVersion));
@@ -90,7 +91,7 @@ public class QrServiceWebhookPublisher {
   }
 
   @Recover
-  public void recoverStoreDelete(Exception e, Long storeId) {
+  public void recoverStoreDelete(Exception e, Long storeId, Long version) {
     log.warn("Store 캐시 삭제 Push 최종 실패 (3회 재시도 후): storeId={}, error={}", storeId, e.getMessage());
   }
 
@@ -129,14 +130,16 @@ public class QrServiceWebhookPublisher {
       retryFor = {RestClientException.class, ResourceAccessException.class},
       maxAttempts = 4,
       backoff = @Backoff(delay = 1000, multiplier = 2))
-  public void publishMenuDelete(Long menuId) {
+  public void publishMenuDelete(Long menuId, Long storeId, Long version) {
     if (!webhookEnabled) {
       log.debug("Webhook 비활성화됨, Menu 캐시 삭제 Push 스킵: menuId={}", menuId);
       return;
     }
 
-    String url = qrServiceUrl + "/internal/cache/menus/" + menuId;
-    long deleteVersion = System.currentTimeMillis();
+    // storeId 는 결제 서버가 매장별 메뉴 목록에서 이 메뉴를 빼는 데 쓴다.
+    String url = qrServiceUrl + "/internal/cache/menus/" + menuId + "?storeId=" + storeId;
+    // 소프트 삭제 UPDATE 가 버전을 1 올리므로, 호출하는 쪽이 (삭제 전 버전 + 1)을 넘긴다.
+    long deleteVersion = version;
 
     HttpHeaders headers = createHeaders();
     headers.set(HttpHeaderConstants.X_CACHE_VERSION, String.valueOf(deleteVersion));
@@ -147,7 +150,7 @@ public class QrServiceWebhookPublisher {
   }
 
   @Recover
-  public void recoverMenuDelete(Exception e, Long menuId) {
+  public void recoverMenuDelete(Exception e, Long menuId, Long storeId, Long version) {
     log.warn("Menu 캐시 삭제 Push 최종 실패 (3회 재시도 후): menuId={}, error={}", menuId, e.getMessage());
   }
 

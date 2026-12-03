@@ -1,4 +1,6 @@
-# 인프라 담당 인계 — v3 개선 검증 및 재측정
+# 인프라 담당 인계 — v3 개선 재측정
+
+작성: 2026-08-23 · 코드팀 실행 검증(세트 #35) 완료 후 갱신
 
 너는 **인프라·배포·부하측정 담당**이다.
 **코드 로직은 건드리지 마라. 설정·환경변수·인프라·측정 도구(k6)만.**
@@ -6,55 +8,76 @@
 
 ---
 
-## 0. 지금 상황 — 세 줄
+## 0. 지금 상황 — 네 줄
 
 1. **v2 에서 부하측정을 마쳤다.** 결제 지연의 원인 3가지를 특정했다 → `docs/측정결과_부하격리/result.md`
 2. **v3 에서 코드팀이 그 3가지를 고쳤다.** → `docs/v3/worklog/`
-3. **그런데 그 코드는 한 번도 컴파일된 적이 없다.** 사람이 자는 동안 자동 승인으로 진행돼서,
-   **빌드·테스트·실행을 전부 금지한 채 코드만 작성**했다.
+3. **코드팀이 컴파일·테스트·로컬 스모크까지 끝냈다.** 308개 테스트 전부 통과. 커밋 `9afd75c`.
+   → 이전 버전의 이 문서는 "전부 미검증"을 전제로 했다. **그 전제는 이제 거짓이다.**
+4. **네 임무는 배포와 before/after 재측정 하나다.** "돌아가는지 확인"은 이미 끝났다.
 
-**네 첫 임무는 "돌아가는지 확인"이고, 그다음이 "before/after 측정"이다.**
+### 코드팀이 실제로 검증한 것 (= 네가 다시 안 해도 되는 것)
+
+| 항목 | 결과 |
+|---|---|
+| monolith 컴파일 · qr-service 컴파일 | ✅ BUILD SUCCESSFUL |
+| monolith 테스트 264 / qr-service 테스트 44 | ✅ **308개 전부 통과** |
+| 로컬 스모크 결제 4단계 (QR→scan→initiate→approve) | ✅ 전부 2xx |
+| **D-1 승인 알림 발송** (`fallbackExecution=true` 수정) | ✅ **발송 확인** — 점주+고객 2건, monolith DB 저장 |
+| S-6 토큰 경로 결제 | ✅ `phase=PIN_TOKEN 3ms`, `verifyPin` 호출 0건 |
+| **S-7 다른 intent 토큰 거부** | ✅ **403** `PIN_TOKEN_INTENT_MISMATCH` (보안 핵심) |
+| S-8 jti 재사용 차단 | ✅ Redis `pin-token:jti:*` 기록 확인 |
+| S-11 `[APPROVE_PHASE]` 로그 | ✅ TX_A/PIN_TOKEN/FUNDS/TX_B/COMPLETE 전부 출력 |
+
+로컬 무부하 구간 분해 (**구조 확인용 — 절대값은 운영 지표가 아니다**):
+
+```
+PIN 경로 :  TX_A 13ms → PIN 271ms      → FUNDS 210ms → TX_B 14ms   (DB 점유 27ms / 밖 481ms)
+토큰 경로:  TX_A 12ms → PIN_TOKEN 3ms  → FUNDS  93ms → TX_B  2ms   (DB 점유 14ms / 밖  96ms)
+```
+
+→ HTTP 왕복이 트랜잭션 밖으로 나갔고 DB 커넥션 점유가 TX_A+TX_B 로 한정됐다. **세트 #31이 노린 구조가 실제로 만들어졌다.** 이게 부하 하에서도 성립하는지가 네 측정의 핵심이다.
+
+### 여전히 미검증 — 전부 네 몫
+
+| # | 항목 |
+|---|---|
+| 1 | **EC2 배포** (monolith → qr-service 순서 제약, §4) |
+| 2 | **부하 재측정** (플래그 조합별, §5) |
+| 3 | **Hikari 커넥션 지표** (active / pending) |
+| 4 | **`/actuator/health` 실측** (부하 하) — TX 분리 효과의 가장 명확한 증거 |
+| 5 | **k6 스크립트 수정** — `pinToken` 필드 + 토큰 발급 API (§3). **안 하면 토큰 경로를 아예 안 탄다** |
+| 6 | **NTP 동기화** — monolith/qr 시계가 30초 이상 어긋나면 PIN 토큰 `exp`·jti TTL 오동작 |
+| 7 | **새 엔드포인트 보안** — `POST /customers/pin/verify-token` (monolith:8080) 이 SecurityConfig·백도어 필터와 맞물리는지 |
+| 8 | `mysql/ops/v2_스키마조사.sql` 실행 (3대 판정) — 코드팀이 Windows 로컬 제약으로 못 돌렸다 |
+
+**push 는 아직 안 됐다.** `infra/loadtest-setup` 브랜치가 `9afd75c` 로 로컬 1커밋 앞서 있다. 사람이 PowerShell 에서 push 한 뒤 EC2 에서 pull 해라.
 
 ---
 
-## 1. ★ 아직 검증되지 않은 것 (전부 네 몫)
+## 1. 실행 순서
 
-| # | 미검증 항목 | 위험 |
-|---|---|---|
-| 1 | **컴파일** (monolith · qr-service) | 신규 파일 16개 + 수정 9개. **컴파일 실패 가능성이 실재한다** |
-| 2 | **단위 테스트 실행** | 새로 쓴 테스트 6개가 한 번도 안 돌았다 |
-| 3 | **실제 동작 (스모크)** | 결제 4단계가 되는지 확인 안 됨 |
-| 4 | **D-1 수정본 검증** | `fallbackExecution=true` 로 고쳤으나 미실행. **틀리면 승인 알림 100% 유실** |
-| 5 | **NTP 동기화** | monolith/qr 시계가 30초 이상 어긋나면 PIN 토큰 `exp`·jti TTL 오동작 |
-| 6 | **새 엔드포인트 보안** | `POST /customers/pin/verify-token` (monolith:8080) 가 SecurityConfig·백도어 필터와 맞물리는지 |
-| 7 | **k6 스크립트** | **`ApproveRequest` 에 `pinToken` 필드가 생겼는데 스크립트는 `pin` 만 보낸다** → 아래 §3 |
+```
+[1] pull (9afd75c 확인)
+[2] 마이그레이션 적용    → ★ 배포보다 먼저 (§2)
+[3] k6 스크립트 수정     → PIN 토큰 경로 (§3)
+[4] 배포                → ★ monolith 먼저, 그다음 qr-service (§4)
+[5] 스모크              → 플래그 조합별로 결제 4단계 확인
+[6] 측정                → 플래그 한 번에 하나씩 (§5)
+```
 
-컴파일 실패 시 코드팀이 지목한 의심 지점:
-- monolith `PinTokenService` → `JwtProperties.secret()` 접근자 이름
-- qr-service `PaymentIntentService` 생성자 파라미터 16개 순서
-- qr-service `ApproveTransactionHelper` → `IdempotencyKeyRepository` import
-
-**컴파일 에러가 나면 고치지 말고 코드팀에 넘겨라.** 네 범위 밖이다.
+컴파일·테스트는 이미 통과했으므로 다시 돌릴 필요 없다. 다만 EC2 에서 빌드한다면 그 자체가 재확인이 된다.
+**만약 EC2 빌드에서 컴파일 에러가 나면 고치지 말고 코드팀에 넘겨라.** 네 범위 밖이다.
 
 ---
 
-## 2. 실행 순서
+## 2. 스키마 — 배포보다 먼저
 
-```
-[1] 컴파일 확인        → 실패하면 여기서 멈추고 코드팀에 보고
-[2] 단위 테스트 실행   → 실패 목록을 코드팀에 보고
-[3] k6 스크립트 수정   → PIN 토큰 경로 (§3)
-[4] 배포              → ★ monolith 먼저, 그다음 qr-service (§4)
-[5] 스모크            → 플래그 조합별로 결제 4단계 확인
-[6] 측정              → 플래그 한 번에 하나씩 (§5)
-```
+`mysql/migration/V2025_08_21__lot_expiry_columns.sql` 을 **애플리케이션 배포 전에** 적용한다.
 
-```bash
-(cd monolith   && ./gradlew clean compileJava -x test)
-(cd qr-service && ./gradlew clean compileJava -x test)
-(cd monolith   && ./gradlew test)     # Testcontainers → Docker 필요
-(cd qr-service && ./gradlew test)
-```
+- 운영 프로필은 `ddl-auto=validate` 다. 컬럼이 없으면 부팅 자체가 실패한다.
+- `ddl-auto=update` 로 우회하지 마라. Hibernate `update` 는 **기존 컬럼 타입을 절대 변경하지 않는다** → `transactions.transaction_type` ENUM 에 `REFUND` 가 추가되지 않아 환불이 `Data truncated` 로 죽는다. 인덱스 `idx_lot_expiry_sweep` 도 엔티티 `@Table(indexes=…)` 에 없어서 생성되지 않는다.
+- 롤백 스크립트: `V2025_08_21__lot_expiry_columns_rollback.sql`
 
 ---
 
@@ -70,21 +93,25 @@ public class ApproveRequest {
 ```
 
 현재 `k6/performance-comparison/02-qr-payment-flow.js` 는 `pin` 만 보낸다.
-**그대로 재면 `pin.token-enabled=true` 여도 토큰 경로를 타지 않는다.** 측정이 무의미해진다.
+**그대로 재면 `pin.token-enabled=true` 여도 토큰 경로를 타지 않는다. 측정이 무의미해진다.**
 
 ### 추가할 단계
 
 ```
-3) POST /cpqr/{sessionToken}/initiate            → intentId
-3.5) POST http://{MONOLITH}:8080/customers/pin/verify-token   ← ★ 신규
-       { pin, intentPublicId }  →  pinToken
-4) POST /payments/{intentId}/approve             { pinToken }
+3)   POST /cpqr/{sessionToken}/initiate                        → intentPublicId
+3.5) POST http://{MONOLITH}:8080/customers/pin/verify-token    ← ★ 신규
+       Authorization: Bearer <accessToken>
+       {"pin":"123456","intentPublicId":"<UUID>"}   →  200 {"pinToken":"<JWT>"}
+4)   POST /payments/{intentPublicId}/approve
+       Idempotency-Key: <UUID>
+       {"pinToken":"<위 JWT>"}
 ```
 
-- 정확한 요청/응답 스키마는 `monolith/.../PinTokenController.java` 와
-  `docs/v3/worklog/32_PIN토큰발급.md` 를 읽고 맞춰라
-- **`QR_MODE`(constant/ramp) 처럼 환경변수로 켜고 끌 수 있게** 만들어라
-  (`PIN_MODE=token|pin`). 플래그 조합별 측정에 필요하다
+기존 PIN 경로(F0~F2 측정용)는 그대로 `{"pin":"123456"}`.
+토큰 수명은 60초다. 발급 직후 approve 하면 문제없지만, 램프 중 대기가 길어지면 만료가 난다 — `[PIN_TOKEN]` WARN 을 지켜봐라.
+
+- **`PIN_MODE=token|pin` 환경변수로 켜고 끌 수 있게 만들어라.** 플래그 조합별 측정에 필요하다
+- 정확한 스키마는 `monolith/.../PinTokenController.java` 와 `docs/v3/worklog/32_PIN토큰발급.md` 참조
 
 ### ⚠️ 그리고 이걸 반드시 함께 관찰해라 — 개선인가 이동인가
 
@@ -93,7 +120,7 @@ public class ApproveRequest {
 
 | | 기대 |
 |---|---|
-| `approve` p95 | **크게 개선** (monolith 왕복 1회 제거, 로컬 JWT 검증 ~2ms) |
+| `approve` p95 | **크게 개선** (monolith 왕복 1회 제거, 로컬 JWT 검증 ~3ms) |
 | **전체 플로우 p95** | **덜 개선.** 토큰 발급 호출이 새로 붙는다 |
 | 처리량 | **개선** (qr 스레드·커넥션이 덜 묶인다) |
 
@@ -105,13 +132,14 @@ public class ApproveRequest {
 ## 4. 배포 제약
 
 ```
-monolith 배포 → 확인 → qr-service 배포
+마이그레이션 → monolith 배포 → 확인 → qr-service 배포
 ```
 
-qr-service 의 PIN 토큰 검증은 monolith 가 발급한 토큰을 소비한다. 역순이면 발급처가 없다.
+qr-service 의 PIN 토큰 검증은 monolith 가 발급한 토큰을 소비한다. 역순이면 발급처가 없다
+(치명적이진 않다 — 프론트가 발급 실패 → PIN 폴백으로 동작한다. 다만 의도하지 않은 경로다).
 
-**JWT 시크릿은 이미 공유돼 있다** — 양쪽 다 `${JWT_SECRET:...}` 로 읽고 `.env` 에 같은 값이 들어 있다.
-확인만 하고 넘어가라.
+**JWT 시크릿은 이미 공유돼 있다** — 양쪽 다 `${JWT_SECRET:...}` 로 읽고 `.env` 에 같은 값이 들어 있다. 확인만 하고 넘어가라.
+**서명 키가 다르면 토큰 검증이 전부 실패한다.** 배포 후 스모크 1건으로 먼저 확인해라.
 
 ---
 
@@ -131,15 +159,16 @@ qr-service 의 PIN 토큰 검증은 monolith 가 발급한 토큰을 소비한�
 **그 라벨은 v2 측정에서 이미 다른 뜻으로 쓰였다**(A0=구성1 무부하, B0=구성2 무부하 …).
 `~/results/` 와 `result.md` 가 통째로 오염된다. **`F0~F4` 로 바꿔 쓴다.**
 
-| 라벨 | async | split-tx | token | 목적 |
-|---|---|---|---|---|
-| **F0** | false | false | false | **개선 전 재현.** B1 과 같아야 한다 = 회귀 없음 확인 |
-| **F1** | **true** | false | false | 알림 비동기 단독 효과 |
-| **F2** | false | **true** | false | 트랜잭션 분리 단독 효과 |
-| **F3** | false | false | **true** | PIN 토큰 단독 효과 |
-| **F4** | **true** | **true** | **true** | 전체 (운영 기본값) |
+| 라벨 | async | split-tx | token | PIN_MODE | 목적 |
+|---|---|---|---|---|---|
+| **F0** | false | false | false | pin | **개선 전 재현.** B1 과 같아야 한다 = 회귀 없음 확인 |
+| **F1** | **true** | false | false | pin | 알림 비동기 단독 효과 |
+| **F2** | false | **true** | false | pin | 트랜잭션 분리 단독 효과 |
+| **F3** | false | false | **true** | **token** | PIN 토큰 단독 효과 |
+| **F4** | **true** | **true** | **true** | **token** | 전체 (운영 기본값) |
 
 **F4 를 먼저 재지 마라.** 개별 효과를 분리할 수 없게 된다.
+**F0 이 B1 과 크게 다르면 거기서 멈춰라.** 개선 측정이 아니라 회귀 조사다.
 
 ### 러닝 명령 (구성 2 · B1 과 완전히 같은 조건)
 
@@ -188,10 +217,24 @@ RUN_MODE=legacy ./runner.sh WARM config2 200 10 3m "워밍업 — 폐기"
 |---|---|---|
 | 알림 비동기 (F1) | approve 에서 알림 구간 소멸 / monolith 쓰기 감소 / `[NOTIFICATION_DROPPED]` 빈도 | 196.7 ms 제거 |
 | **TX 분리 (F2)** | **`/actuator/health`** ← 가장 명확<br>`hikaricp_connections_active{qr}` 최대, `pending` | **424 ms → 수십 ms**<br>15 → 15 미만, 12 → 0 |
-| PIN 토큰 (F3) | `[APPROVE_PHASE] phase=PIN_TOKEN elapsedMs=` | 627 ms → ~2 ms |
+| PIN 토큰 (F3) | `[APPROVE_PHASE] phase=PIN_TOKEN elapsedMs=` | 627 ms → ~3 ms |
+
+`[APPROVE_PHASE]` 는 서버가 스스로 구간을 찍어준다. **k6 의 외부 관측과 서버 내부 구간이 어긋나면 그 차이가 큐 대기 시간이다** — 그게 진짜 병목의 위치다.
 
 새로 생긴 로그 관측 지점은 `docs/v3/worklog/인프라_인계.md` §5 에 전부 있다
 (`[APPROVE_PHASE]` · `[APPROVE_ORPHAN]` · `[NOTIFICATION_DROPPED]` · `[PIN_TOKEN]`).
+
+### ★ 정직한 기대치 — 셋을 다 해도 SLO 는 아마 미달이다
+
+측정된 서버측 구간은 PIN 627.3 ms + 알림 196.7 ms 이고, approve 서버측 총합은 2,177.8 ms 였다.
+
+```
+2,177.8 − 627.3 − 196.7 ≈ 1,354 ms
+```
+
+**즉 이 세 개선을 전부 적용해도 approve p95 는 1,000 ms 를 넘길 가능성이 높다.**
+남은 1,354 ms 는 monolith MySQL 영역이다 — 인덱스·쿼리·스케일아웃.
+**"SLO 달성"으로 포장하지 마라. 개선폭을 숫자로 적고, 남은 격차도 숫자로 적어라.**
 
 ---
 
@@ -206,6 +249,7 @@ RUN_MODE=legacy ./runner.sh WARM config2 200 10 3m "워밍업 — 폐기"
 | **Windows git 이 실행 비트를 지운다** | EC2 에서 `chmod +x` 하면 다음 `git pull` 이 충돌한다. `git checkout -- <파일>` 후 pull |
 | **git 은 사람이 PowerShell 에서 실행** | 마운트가 `unlink` 를 막아 `.git/index.lock` 이 남는다 |
 | **`docs/**/*.md` 는 gitignore 대상** | 의도된 정책이다. 문서는 로컬 파일이 원본. 커밋 로그에서 찾지 마라 |
+| **Redis 장애 = 토큰 경로 결제 실패** | jti 기록에 Redis 를 쓴다. 의도된 동작(재사용 공격 방지). 대응은 `PAYMENT_PIN_TOKEN_ENABLED=false` 폴백 |
 
 ---
 
@@ -218,7 +262,8 @@ RUN_MODE=legacy ./runner.sh WARM config2 200 10 3m "워밍업 — 폐기"
 - [ ] `~/results/` 를 로컬로 회수 (**loadgen 을 손대기 전에**)
 - [ ] EC2 정지
 
-그다음이 **Kafka** 다. `keeping-allinone` 에 올린다 (구성 1 은 측정이 끝나 역할이 없다).
+그다음이 **Kafka** 다 (v3 [3]). **[2] 재측정이 끝나기 전에는 시작하지 마라** — 측정 중 브로커를 올리면 변인이 하나 더 늘어 F0~F4 비교가 오염된다.
+`keeping-allinone` 에 올린다 (구성 1 은 측정이 끝나 역할이 없다). KRaft 단일 브로커, `replication.factor=1` — **단일 브로커는 디스크 손실 시 메시지가 사라진다는 점을 문서에 명시해라.** Transactional Outbox 는 세트로 함께 온다.
 `keeping-loadgen` 은 건드리지 마라 — 재측정 능력을 잃는다.
 
 ---
@@ -231,12 +276,21 @@ RUN_MODE=legacy ./runner.sh WARM config2 200 10 3m "워밍업 — 폐기"
 - **실패하거나 무효인 러닝도 지우지 말고 사유와 함께 남긴다** (v2 에 그렇게 했다)
 - 개선 효과를 과장하지 마라. **"approve 만 빨라지고 전체는 그대로"면 그렇게 적는다**
 
+### 끝나면 코드팀에 넘길 것
+
+- F0~F4 표 (성공률 · 처리량 · approve p95 · 전체 플로우 p95 · Hikari active/pending · `/actuator/health`)
+- `[APPROVE_PHASE]` 구간 분해 (부하 하 실측 — 로컬 무부하 수치와의 차이)
+- **개선 후에도 남은 병목의 위치** — 이게 다음 작업의 입력이다
+
+---
+
 ## 10. 읽을 문서
 
 | | |
 |---|---|
-| `docs/v3/README.md` | v3 전체 계획 |
-| `docs/v3/worklog/인프라_인계.md` | **코드팀이 남긴 인계. 제일 먼저 읽어라** |
+| `docs/v3/worklog/인프라_인계.md` | **코드팀이 남긴 인계. 제일 먼저 읽어라** (설정키·배포순서·관측지점·위험) |
+| `docs/v3/worklog/35_실행검증.md` | 실행 검증 결과 전문 (테스트·스모크·구간분해) |
 | `docs/v3/worklog/34_검증.md` | 정적 검증 보고서 + 알려진 결함 |
+| `docs/v3/README.md` | v3 전체 계획 |
 | `docs/측정결과_부하격리/result.md` | v2 측정 전체 (§3-9 측정 결함 이력 포함) |
 | `docs/v2/infra/` | 인프라 설계 근거 9종 |

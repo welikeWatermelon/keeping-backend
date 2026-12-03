@@ -125,27 +125,33 @@ public class InternalWalletService {
 
     IdempotencyKey slot = begin.getRow();
 
-    // 4. 본문 충돌 검증
+    // 4. 복구 선점(CANCELLED) 여부 확인 — body conflict 검증보다 먼저 체크
+    if (slot.getStatus() == IdemStatus.CANCELLED) {
+      log.info("캡처 선점 차단됨: idempotencyKey={}", idempotencyKeyHeader);
+      return IdempotentResult.ok(FundsResponse.preempted());
+    }
+
+    // 5. 본문 충돌 검증
     if (idempotencyService.isBodyConflict(slot, bodyHash)) {
       throw new CustomException(ErrorCode.IDEMPOTENCY_BODY_CONFLICT);
     }
 
-    // 5. 이미 완료된 요청 → 재생
+    // 6. 이미 완료된 요청 → 재생
     if (slot.getStatus() == IdemStatus.DONE) {
       FundsResponse replay = parseSnapshot(slot);
       log.info("멱등성 재생: idempotencyKey={}", idempotencyKeyHeader);
       return IdempotentResult.okReplay(replay);
     }
 
-    // 6. 다른 트랜잭션 진행 중 → 202 + Retry-After
+    // 7. 다른 트랜잭션 진행 중 → 202 + Retry-After
     if (!begin.isCreated() && slot.getStatus() == IdemStatus.IN_PROGRESS) {
       return IdempotentResult.acceptedWithRetryAfterSeconds(2);
     }
 
-    // 7. 실제 비즈니스 로직 (기존 capture 로직)
+    // 8. 실제 비즈니스 로직 (기존 capture 로직)
     FundsResponse response = capture(request);
 
-    // 8. 완료 기록 + 스냅샷 저장
+    // 9. 완료 기록 + 스냅샷 저장
     idempotencyService.completeCharge(slot, HttpStatus.OK.value(), response);
 
     return IdempotentResult.ok(response);
@@ -458,9 +464,11 @@ public class InternalWalletService {
                 .build());
 
     // 6. lot 복원
-    long sumRestore = walletLedgerService.restoreLotsByOriginalTx(originalTx, refundTx);
+    // H-8: 이미 잠긴 balance를 넘긴다 — 만료 Lot으로 복원되지 못한 몫은 위에서 더한 balance에서 되돌려
+    //      SUM(ACTIVE lot.amount_remaining) == balance 불변식을 유지한다.
+    long sumRestore = walletLedgerService.restoreLotsByOriginalTx(originalTx, refundTx, balance);
 
-    // 7. 합계 검증
+    // 7. 합계 검증 (실제 복원액 + 만료 스킵액 기준)
     if (sumRestore != amount) {
       throw new CustomException(ErrorCode.FUNDS_INVARIANT_VIOLATION);
     }

@@ -83,6 +83,9 @@ public enum ErrorCode {
   STORE_SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "매장 서비스가 일시적으로 이용 불가합니다."),
   MENU_SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "메뉴 서비스가 일시적으로 이용 불가합니다."),
 
+  // 점주 메뉴 새로고침
+  MENU_REFRESH_TOO_FREQUENT(HttpStatus.TOO_MANY_REQUESTS, "메뉴 새로고침은 잠시 후 다시 시도해 주세요."),
+
   // 권한
   FORBIDDEN(HttpStatus.FORBIDDEN, "해당 요청에 대한 권한이 없습니다."),
 

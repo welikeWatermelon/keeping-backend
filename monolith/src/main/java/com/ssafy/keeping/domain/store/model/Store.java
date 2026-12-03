@@ -78,6 +78,14 @@ public class Store {
   @Column(name = "deleted_at")
   private LocalDateTime deletedAt;
 
+  /**
+   * 낙관 락 버전. 수정이 DB에 반영될 때마다 1씩 올라간다(UPDATE ... WHERE version = ?).
+   * 결제 서버 캐시 갱신 웹훅의 X-Cache-Version 으로도 쓴다 — 서버 시계와 무관하게 DB 반영 순서를 나타낸다.
+   */
+  @Version
+  @Column(name = "version", nullable = false)
+  private Long version;
+
   // 연관관계
   @OneToMany(mappedBy = "store", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
   private List<WalletStoreBalance> walletStoreBalances;

@@ -120,3 +120,9 @@ mysql/data/
 .omc/
 .claude-watch/
 .claude/harness-log/
+
+### Heap dumps / GC logs (컨테이너 /dumps 볼륨 — 절대 커밋 금지) ###
+dumps/
+*.hprof
+**/dumps/
+gc.log*

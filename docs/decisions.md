@@ -15,3 +15,6 @@
 | 2026-08-24 | Bug A 수정: `OutboxPublisher` inner @Transactional 메서드를 `PaymentOutboxRepository` 의 `@Transactional @Modifying @Query` 로 대체 | Self-injection(@Lazy)은 순환 냄새, 별도 @Component는 불필요한 신규 클래스. @Modifying @Query는 프록시를 항상 통과하고 엔티티 로드 없는 단건 UPDATE라 가장 단순하고 효율적 |
 | 2026-08-24 | Bug B 수정: `ProcessedEvent` 에 `Persistable<String>` 구현(`@Transient isNew + @PostLoad markNotNew`) | `existsById` 선조회는 TOCTOU 경쟁 조건. `INSERT IGNORE`는 MySQL 전용. `Persistable`이 JPA 표준, DB 중립, 경쟁 조건 없음 |
 | 2026-08-24 | 인프라 3종 버그(DDL 타입 불일치·@EnableKafka 누락·JpaConfig 패키지 누락) 사후 예방책: `@SpringBootTest` + `ddl-auto=validate` 컨텍스트 스모크 테스트 CI 추가 | 정적 분석은 DDL vs 엔티티 불일치, 조건부 Config, basePackages 범위를 잡지 못함. 실제 컨텍스트 기동이 유일한 완전 검증 수단 |
+| 2026-11-28 | D1 복구 선점: check-then-act → preempt-then-act. `INSERT IGNORE` + affected rows로 CANCELLED 톰스톤 삽입 | `@Transactional` 안에서 `DataIntegrityViolationException` catch하면 rollback-only 오염. INSERT IGNORE는 예외 없이 affected rows로 판정 |
+| 2026-11-28 | D2 만료 PENDING: `persistRecoveryResult`와 `markMaxRetryExceeded`가 PENDING도 처리. PENDING→CANCELED 전이 사용 | `markRolledBack`은 UNCERTAIN에서만 허용. PENDING에서는 `markCanceled`가 올바른 전이 |
+| 2026-11-28 | D3 beginOrLoad: SELECT→INSERT를 INSERT IGNORE→SELECT로 변경 (monolith + qr-service 양쪽) | SELECT→INSERT 순서의 TOCTOU 경쟁 조건 제거. INSERT IGNORE는 rollback-only 함정도 회피 |

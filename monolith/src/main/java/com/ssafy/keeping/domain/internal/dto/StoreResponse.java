@@ -1,7 +1,6 @@
 package com.ssafy.keeping.domain.internal.dto;
 
 import com.ssafy.keeping.domain.store.model.Store;
-import java.time.ZoneId;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -21,10 +20,7 @@ public class StoreResponse {
   private long version;
 
   public static StoreResponse from(Store store) {
-    long ver =
-        store.getUpdatedAt() != null
-            ? store.getUpdatedAt().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-            : 0L;
+    long ver = store.getVersion() != null ? store.getVersion() : 0L;
     return StoreResponse.builder()
         .storeId(store.getStoreId())
         .storeName(store.getStoreName())

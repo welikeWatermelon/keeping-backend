@@ -34,7 +34,11 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
       @Index(name = "idx_menus_active", columnList = "active"),
       @Index(name = "idx_menus_soldout", columnList = "sold_out")
     })
-@SQLDelete(sql = "UPDATE menus SET deleted_at = NOW(3) WHERE menu_id = ?")
+// @Version 엔티티라 Hibernate 가 (menu_id, version) 순서로 바인딩한다. 소프트 삭제도 버전을 1 올린다.
+@SQLDelete(
+    sql =
+        "UPDATE menus SET deleted_at = NOW(3), version = version + 1"
+            + " WHERE menu_id = ? AND version = ?")
 @Where(clause = "deleted_at IS NULL")
 @EntityListeners(AuditingEntityListener.class)
 public class Menu {
@@ -92,6 +96,14 @@ public class Menu {
 
   @Column(name = "deleted_at")
   private LocalDateTime deletedAt;
+
+  /**
+   * 낙관 락 버전. 수정이 DB에 반영될 때마다 1씩 올라간다(UPDATE ... WHERE version = ?).
+   * 결제 서버 캐시 갱신 웹훅의 X-Cache-Version 으로도 쓴다 — 서버 시계와 무관하게 DB 반영 순서를 나타낸다.
+   */
+  @Version
+  @Column(name = "version", nullable = false)
+  private Long version;
 
   public void editMenu(String menuName, String imgUrl, int price, String description, int order) {
     if (!Objects.equals(menuName, this.menuName)) this.menuName = menuName;

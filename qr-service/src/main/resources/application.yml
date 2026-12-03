@@ -185,10 +185,12 @@ resilience4j:
         permittedNumberOfCallsInHalfOpenState: 3
         automaticTransitionFromOpenToHalfOpenEnabled: true
       strict:  # WalletClient용 (엄격)
-        slidingWindowSize: 5
-        minimumNumberOfCalls: 3
-        failureRateThreshold: 40
-        waitDurationInOpenState: 30s  # 기존 60s → 30s
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 10
+        # 결제는 실패가 곧 고객 손실이라 기본값(50%)보다 엄격하게 — 최근 10건 중 3건 실패 시 차단
+        failureRateThreshold: 30
+        # 지갑 서버(monolith) 재기동 약 80초의 절반 — 재기동 중 두 번 확인, 회복 후 차단 최대 40초
+        waitDurationInOpenState: 40s
         # 장애는 '실패'가 아니라 '느려짐'으로 시작한다. 실패로 확정되기(타임아웃) 전 단계에서
         # 선제 차단해, 워커 스레드가 응답 대기로 묶이는 것 자체를 막는다.
         # 2s  : rest-template-write.read-timeout(3s)보다 짧게 — 타임아웃 누적 전에 감지.

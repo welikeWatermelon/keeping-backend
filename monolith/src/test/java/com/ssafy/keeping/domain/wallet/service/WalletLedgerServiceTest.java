@@ -143,6 +143,89 @@ class WalletLedgerServiceTest {
               e -> assertThat(((CustomException) e).getErrorCode())
                   .isEqualTo(ErrorCode.FUNDS_INVARIANT_VIOLATION));
     }
+
+    @Test
+    @DisplayName("H-8: 이미 만료 정산된 lot에는 복원하지 않고 balance도 그만큼 올리지 않는다")
+    void skips_restore_to_expiry_settled_lot_and_compensates_balance() {
+      Transaction original = Transaction.builder().transactionId(100L).amount(3000L).build();
+      Transaction cancelTx = Transaction.builder().transactionId(200L).build();
+
+      LocalDateTime past = LocalDateTime.now().minusDays(1);
+
+      WalletStoreLot liveLot =
+          WalletStoreLot.builder()
+              .lotId(1L)
+              .amountTotal(5000L)
+              .amountRemaining(3000L)
+              .lotStatus(LotStatus.ACTIVE)
+              .expiredAt(LocalDateTime.now().plusDays(30))
+              .build();
+      WalletStoreLot settledLot =
+          WalletStoreLot.builder()
+              .lotId(2L)
+              .amountTotal(2000L)
+              .amountRemaining(0L)
+              .lotStatus(LotStatus.ACTIVE)
+              .expiredAt(past)
+              .expiredSettledAt(past)
+              .expiredAmount(0L)
+              .build();
+
+      WalletLotMove move1 = mock(WalletLotMove.class);
+      when(move1.getDelta()).thenReturn(-2000L);
+      when(move1.getLot()).thenReturn(liveLot);
+
+      WalletLotMove move2 = mock(WalletLotMove.class);
+      when(move2.getDelta()).thenReturn(-1000L);
+      when(move2.getLot()).thenReturn(settledLot);
+
+      when(lotMoveRepository.findAllByTransactionIdWithLotLock(100L))
+          .thenReturn(List.of(move1, move2));
+
+      // 호출자가 이미 전액(3000)을 더해 둔 상태의 balance
+      WalletStoreBalance balance = WalletStoreBalance.builder().balance(3000L).build();
+
+      long result = sut.restoreLotsByOriginalTx(original, cancelTx, balance);
+
+      // 회계 총액은 결제금액과 일치해야 호출자의 불변식 검증이 통과한다
+      assertThat(result).isEqualTo(3000L);
+      assertThat(liveLot.getAmountRemaining()).isEqualTo(5000L); // 3000 + 2000
+      assertThat(settledLot.getAmountRemaining()).isEqualTo(0L); // 되살아나지 않는다
+      // balance는 실제 복원분(2000)만 남는다 → SUM(ACTIVE remaining) 증가분(2000)과 일치
+      assertThat(balance.getBalance()).isEqualTo(2000L); // 3000 - 스킵 1000
+      verify(lotMoveRepository, times(1)).save(any());
+    }
+
+    @Test
+    @DisplayName("H-8: 만료 시각이 지난(미정산) lot에도 복원하지 않는다")
+    void skips_restore_to_expired_but_unsettled_lot() {
+      Transaction original = Transaction.builder().transactionId(100L).amount(1000L).build();
+      Transaction cancelTx = Transaction.builder().transactionId(200L).build();
+
+      WalletStoreLot expiredLot =
+          WalletStoreLot.builder()
+              .lotId(1L)
+              .amountTotal(2000L)
+              .amountRemaining(500L)
+              .lotStatus(LotStatus.ACTIVE)
+              .expiredAt(LocalDateTime.now().minusMinutes(1))
+              .build();
+
+      WalletLotMove move = mock(WalletLotMove.class);
+      when(move.getDelta()).thenReturn(-1000L);
+      when(move.getLot()).thenReturn(expiredLot);
+
+      when(lotMoveRepository.findAllByTransactionIdWithLotLock(100L)).thenReturn(List.of(move));
+
+      WalletStoreBalance balance = WalletStoreBalance.builder().balance(1000L).build();
+
+      long result = sut.restoreLotsByOriginalTx(original, cancelTx, balance);
+
+      assertThat(result).isEqualTo(1000L); // 스킵분도 회계 총액에 포함
+      assertThat(expiredLot.getAmountRemaining()).isEqualTo(500L); // 변화 없음
+      assertThat(balance.getBalance()).isEqualTo(0L); // 올렸던 1000을 되돌림
+      verify(lotMoveRepository, never()).save(any());
+    }
   }
 
   // ===== settleExpiredLots 테스트 (E-1~E-7) =====

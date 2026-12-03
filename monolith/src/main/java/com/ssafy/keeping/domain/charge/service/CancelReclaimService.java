@@ -42,17 +42,24 @@ public class CancelReclaimService {
 
     log.info("[취소-PhaseA] 시작 - 고객ID: {}, paymentKey: {}", customerId, paymentKey);
 
-    // 1. 거래 조회 및 검증 (lot 비관락 포함)
-    ValidationResult validated = validateCancellation(customerId, paymentKey);
-    Transaction originalTransaction = validated.transaction();
-    WalletStoreLot lot = validated.lot();
+    // 락 순서 규약: balance -> lot (저장소 전체 규약, capture 와 동일)
+    // H-6: 예전에는 validateCancellation() 안에서 lot 을 먼저 잠그고 뒤이어 balance 를 잠갔다.
+    //      capture(InternalWalletService) 와 정반대 순서라 같은 (wallet, store) 에서
+    //      결제와 충전취소가 겹치면 데드락 사이클이 성립했다.
+    //      이제 (1) 원거래 조회/검증(락 없음) -> (2) balance 락 -> (3) lot 락 + 잔여액 검증 순서로 재배치한다.
 
-    // 2. balance 비관락 조회
+    // 1. 원거래 조회 및 검증 (락 없음)
+    Transaction originalTransaction = findAndValidateOriginalTransaction(customerId, paymentKey);
+
+    // 2. balance 비관락 조회 (lot 보다 먼저 잠근다)
     WalletStoreBalance balance =
         walletStoreBalanceRepository
             .findByWalletAndStoreForUpdate(
                 originalTransaction.getWallet(), originalTransaction.getStore())
             .orElseThrow(() -> new CustomException(ErrorCode.WALLET_NOT_FOUND));
+
+    // 3. lot 비관락 + 무사용 가드 (balance 락을 이미 보유한 상태에서 잠근다)
+    WalletStoreLot lot = lockAndValidateLot(originalTransaction);
 
     // 4. balance 차감 — 잔액 부족 시 여기서 거절 (토스 호출 전이라 손실 0)
     Long reclaimAmount = lot.getAmountTotal();
@@ -121,7 +128,12 @@ public class CancelReclaimService {
     throw new CustomException(ErrorCode.INVALID_REQUEST);
   }
 
-  private ValidationResult validateCancellation(Long customerId, String paymentKey) {
+  /**
+   * 원거래 조회 및 락이 필요 없는 선행 검증 (존재 여부 / 소유자 / 중복 취소).
+   *
+   * <p>락 순서 규약(balance -> lot)을 지키기 위해 lot 잠금과 분리되어 있다. 이 메서드는 어떤 행도 잠그지 않는다.
+   */
+  private Transaction findAndValidateOriginalTransaction(Long customerId, String paymentKey) {
     Transaction originalTransaction =
         transactionRepository
             .findByTransactionUniqueNo(paymentKey)
@@ -135,6 +147,15 @@ public class CancelReclaimService {
       throw new CustomException(ErrorCode.CANCEL_NOT_AVAILABLE);
     }
 
+    return originalTransaction;
+  }
+
+  /**
+   * lot 비관락 획득 + 무사용 가드(amount_remaining == amount_total).
+   *
+   * <p>반드시 balance 락을 획득한 뒤에 호출해야 한다 — 락 순서 규약: balance -> lot.
+   */
+  private WalletStoreLot lockAndValidateLot(Transaction originalTransaction) {
     WalletStoreLot lot =
         walletStoreLotRepository
             .findByOriginChargeTransactionWithLock(originalTransaction)
@@ -153,8 +174,6 @@ public class CancelReclaimService {
         originalTransaction.getTransactionId(),
         originalTransaction.getAmount());
 
-    return new ValidationResult(originalTransaction, lot);
+    return lot;
   }
-
-  private record ValidationResult(Transaction transaction, WalletStoreLot lot) {}
 }
