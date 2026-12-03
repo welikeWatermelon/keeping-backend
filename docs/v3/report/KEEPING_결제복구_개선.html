@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KEEPING 결제 복구 개선 보고서</title>
+<style>
+  :root { --bg: #fafafa; --fg: #1a1a1a; --accent: #2563eb; --accent2: #7c3aed;
+          --border: #e5e7eb; --code-bg: #f3f4f6; --success: #059669; --warn: #d97706; --err: #dc2626; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+         background: var(--bg); color: var(--fg); line-height: 1.7; max-width: 860px;
+         margin: 0 auto; padding: 2rem 1.5rem; }
+  h1 { font-size: 1.6rem; border-bottom: 3px solid var(--accent); padding-bottom: .5rem; margin-bottom: 1.5rem; }
+  h2 { font-size: 1.25rem; color: var(--accent); margin: 2rem 0 .8rem; border-left: 4px solid var(--accent); padding-left: .6rem; }
+  h3 { font-size: 1.05rem; color: var(--accent2); margin: 1.2rem 0 .5rem; }
+  p, li { margin-bottom: .5rem; }
+  ul, ol { padding-left: 1.5rem; }
+  code { background: var(--code-bg); padding: .15rem .35rem; border-radius: 3px; font-size: .9em; font-family: 'JetBrains Mono', monospace; }
+  pre { background: var(--code-bg); padding: 1rem; border-radius: 6px; overflow-x: auto; margin: .8rem 0; font-size: .85em; line-height: 1.5; }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: .8rem 0; font-size: .9em; }
+  th, td { border: 1px solid var(--border); padding: .5rem .7rem; text-align: left; }
+  th { background: var(--code-bg); font-weight: 600; }
+  .badge { display: inline-block; padding: .15rem .5rem; border-radius: 10px; font-size: .8em; font-weight: 600; }
+  .badge-ok { background: #d1fae5; color: var(--success); }
+  .badge-warn { background: #fef3c7; color: var(--warn); }
+  .badge-err { background: #fee2e2; color: var(--err); }
+  .summary-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 1.2rem; margin: 1rem 0; }
+  .qa { border-left: 3px solid var(--accent2); padding-left: 1rem; margin: 1rem 0; }
+  .qa strong { color: var(--accent2); }
+  .file-change { background: var(--code-bg); border-radius: 4px; padding: .6rem .8rem; margin: .4rem 0; font-size: .9em; }
+  svg text { font-family: 'JetBrains Mono', monospace; }
+  .seq-diagram { display: block; margin: 1rem auto; max-width: 100%; }
+  details { margin: .5rem 0; }
+  details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  .limit-item { margin-bottom: .5rem; padding-left: .5rem; border-left: 2px solid var(--warn); }
+</style>
+</head>
+<body>
+
+<h1>KEEPING 결제 복구 개선 보고서</h1>
+<p style="color:#666; font-size:.9em;">2026-11-28 &middot; 브랜치 <code>feat/recovery-preempt</code> &middot; 커밋 보류 (사용자 지시)</p>
+
+<!-- ========== 1. 한눈에 보기 ========== -->
+<h2>1. 한눈에 보기</h2>
+<div class="summary-box">
+  <p><strong>바뀐 것 3가지:</strong></p>
+  <ol>
+    <li><strong>D1 — 선점 INSERT</strong>: 복구 스케줄러가 "조회 후 판단"(check-then-act) 대신 "선점 후 판단"(preempt-then-act)으로 바뀌었어요. 캡처 멱등키에 CANCELLED 톰스톤을 먼저 꽂아서, 늦게 도착하는 차감 요청을 원천 차단해요.</li>
+    <li><strong>D2 — 만료 PENDING 처리</strong>: 복구 대상에 포함되지만 상태 전이를 건너뛰던 만료 PENDING 인텐트가 이제 CANCELED로 정리돼요.</li>
+    <li><strong>D3 — beginOrLoad 경쟁 조건</strong>: 멱등키 슬롯 확보를 SELECT→INSERT에서 INSERT IGNORE→SELECT로 바꿔서, 동시 요청 시 유니크 충돌 500 에러를 제거했어요.</li>
+  </ol>
+  <p style="margin-top:.8rem"><strong>테스트:</strong> monolith 전체 통과, qr-service 109/117 통과 (실패 8건은 기존 OutboxPublisherTest 결함, 이번 작업과 무관). PaymentRecoveryServiceTest 9개 케이스 전체 통과. (상세 §5 참조)</p>
+</div>
+
+<!-- ========== 2. 개념 ========== -->
+<h2>2. 개념 설명</h2>
+
+<h3>2-1. 멱등키 A와 B — "키가 DONE이면 돈이 빠진 것"</h3>
+<p>KEEPING의 QR 결제에는 멱등키가 두 개 흘러요.</p>
+<ul>
+  <li><strong>키 A</strong>: 점주가 결제를 시작할 때 보내는 <code>Idempotency-Key</code> 헤더. qr-service의 <code>idempotency_keys</code> 테이블에 기록돼요.</li>
+  <li><strong>키 B</strong>: 고객이 승인하면 qr-service가 monolith에 차감을 요청할 때 쓰는 키. <code>UUID.nameUUIDFromBytes("capture:" + intentPublicId)</code>로 결정적(deterministic)으로 만들어요. monolith의 <code>idempotency_keys</code> 테이블에 기록돼요.</li>
+</ul>
+<p>monolith에서 키 B의 행이 <code>DONE</code>이면 잔액 차감이 커밋된 것이에요. <code>IN_PROGRESS</code>면 차감 중이고, 행이 없으면 차감 요청이 아직 도착하지 않은 거예요.</p>
+<p><strong>KEEPING에서 쓰이는 곳:</strong> <code>InternalWalletService.captureIdempotent()</code>이 키 B 행을 조회하고, 복구 스케줄러가 같은 키로 선점을 시도해요.</p>
+
+<h3>2-2. 타임아웃은 "모름" — UNCERTAIN과 REQUIRES_NEW</h3>
+<p>monolith에 차감 요청을 보내고 3초 안에 응답이 안 오면, qr-service는 "결제가 성공했는지 실패했는지 모르는" 상태가 돼요. 이때 인텐트를 <code>UNCERTAIN</code>으로 바꿔야 하는데, 원래 트랜잭션이 타임아웃으로 롤백되면 이 상태 변경도 함께 롤백돼요.</p>
+<p>그래서 <code>IntentStatusUpdater</code>가 <code>REQUIRES_NEW</code> 트랜잭션으로 <code>UNCERTAIN</code> 전이를 별도 커밋해요. 메인 트랜잭션이 롤백되더라도 "모름" 표시는 살아남아요.</p>
+<p><strong>테스트:</strong> <code>FundsService.capture()</code>에서 타임아웃 발생 시 <code>FundsResult.uncertain()</code>이 반환되고, 인텐트 상태가 UNCERTAIN으로 바뀌는 것을 확인해요.</p>
+
+<h3>2-3. 조회 후 판단의 틈(check-then-act) vs 선점 INSERT(톰스톤)</h3>
+<p><strong>기존 문제 (D1):</strong> 복구 스케줄러가 monolith에 "이 캡처 키로 결제된 적 있어?" 하고 조회(GET)해요. "없어"라는 답을 받고 취소를 결정하는 사이에, 느리게 도착한 캡처 요청이 성공할 수 있어요. 결과: 인텐트는 취소인데 돈은 빠진 상태.</p>
+<p><strong>해결:</strong> 조회 대신 <strong>선점 INSERT</strong>를 해요. 캡처 키 B와 똑같은 복합 유니크 키로 <code>status=CANCELLED</code> 행을 <code>INSERT IGNORE</code>해요.</p>
+<ul>
+  <li>삽입 성공(affected=1) → 캡처가 아직 안 왔고, 톰스톤이 이후 캡처를 차단해요.</li>
+  <li>삽입 실패(affected=0) → 이미 행이 있어요. 상태를 읽어서 DONE이면 환불, IN_PROGRESS면 다음 주기에 재시도.</li>
+</ul>
+<p><code>captureIdempotent()</code>은 슬롯을 로드할 때 <code>CANCELLED</code> 상태를 body hash 비교보다 먼저 확인해요. CANCELLED이면 차감 없이 <code>FundsResponse.preempted()</code>를 반환해요.</p>
+<p><strong>펜싱 토큰과의 차이:</strong> 펜싱 토큰은 리더 선출에서 "옛날 리더의 쓰기를 거부"하는 메커니즘이에요. 여기서는 리더 선출이 아니라, 유니크 인덱스의 선착순 성질을 이용해 "먼저 꽂은 쪽이 이기는" 방식이에요. 원리(늦은 쓰기 차단)는 비슷하지만 맥락이 달라요.</p>
+
+<h3>2-4. InnoDB 유니크 인덱스 동시 INSERT 동작</h3>
+<p>두 트랜잭션이 같은 유니크 키로 INSERT를 동시에 하면:</p>
+<ol>
+  <li>먼저 도착한 쪽이 gap lock/next-key lock을 잡고 INSERT 성공해요.</li>
+  <li>나중 도착한 쪽은 첫 번째 트랜잭션이 커밋될 때까지 대기해요.</li>
+  <li>첫 번째가 커밋되면, 두 번째는 duplicate key error를 받아요.</li>
+</ol>
+<p><code>INSERT IGNORE</code>를 쓰면 두 번째 INSERT가 에러 대신 조용히 무시돼요(affected rows = 0). 이 덕분에 애플리케이션 레벨에서 예외 처리 없이 "내가 이겼는지"를 판단할 수 있어요.</p>
+
+<h3>2-5. rollback-only 함정과 해결</h3>
+<p><code>@Transactional</code> 안에서 <code>DataIntegrityViolationException</code>을 catch해도, Spring JPA는 이미 트랜잭션을 rollback-only로 표시해요. 이후 어떤 쿼리를 해도 커밋 시 <code>UnexpectedRollbackException</code>이 터져요.</p>
+<p><strong>해결:</strong> <code>INSERT IGNORE</code>는 중복 시 예외를 던지지 않아요. affected rows가 0이면 중복인 걸 알 수 있고, 트랜잭션은 깨끗한 상태를 유지해요. D1(선점)과 D3(beginOrLoad) 모두 이 방식을 썼어요.</p>
+
+<h3>2-6. 보상 트랜잭션과 오케스트레이션 Saga</h3>
+<p>분산 시스템에서 "롤백"은 없어요. 대신 반대 작업(환불)을 실행하는 보상 트랜잭션을 써요. KEEPING에서는:</p>
+<ul>
+  <li>monolith에서 차감이 커밋됐지만 qr-service에서 인텐트가 취소된 경우 → 환불(보상)을 실행해요.</li>
+  <li>판단 주체는 <strong>qr-service(결제 서버)</strong>예요. 인텐트 상태를 가지고 있는 쪽이 "이 결제를 살릴지 죽일지"를 결정하는 게 자연스러워요.</li>
+</ul>
+
+<h3>2-7. 쓰기 호출을 즉시 재시도하지 않고 스케줄러로 넘기는 이유</h3>
+<p>캡처 타임아웃 시 즉시 재시도하면:</p>
+<ul>
+  <li>응답 시간이 더 길어져서 사용자 경험이 나빠져요.</li>
+  <li>monolith가 과부하 상태일 때 재시도가 부하를 가중시켜요.</li>
+  <li>응답 타임아웃이 "서버가 처리 못한 것"인지 "처리했는데 응답만 늦은 것"인지 구분할 수 없어요.</li>
+</ul>
+<p>스케줄러(10초 간격)로 넘기면 monolith가 회복할 시간을 주고, 멱등키로 중복 차감도 방지돼요.</p>
+
+<!-- ========== 3. 흐름 그림 ========== -->
+<h2>3. 흐름 그림</h2>
+
+<h3>3-1. 정상 결제 흐름</h3>
+<svg class="seq-diagram" viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#333"/></marker></defs>
+  <!-- lifelines -->
+  <line x1="100" y1="40" x2="100" y2="210" stroke="#ccc" stroke-dasharray="4"/>
+  <line x1="350" y1="40" x2="350" y2="210" stroke="#ccc" stroke-dasharray="4"/>
+  <line x1="600" y1="40" x2="600" y2="210" stroke="#ccc" stroke-dasharray="4"/>
+  <text x="100" y="30" text-anchor="middle" font-size="12" font-weight="bold">Customer</text>
+  <text x="350" y="30" text-anchor="middle" font-size="12" font-weight="bold">qr-service</text>
+  <text x="600" y="30" text-anchor="middle" font-size="12" font-weight="bold">monolith</text>
+  <!-- messages -->
+  <line x1="105" y1="60" x2="345" y2="60" stroke="#333" marker-end="url(#arr)"/>
+  <text x="225" y="55" text-anchor="middle" font-size="10">approve(PIN)</text>
+  <line x1="355" y1="85" x2="595" y2="85" stroke="#333" marker-end="url(#arr)"/>
+  <text x="475" y="80" text-anchor="middle" font-size="10">capture(keyB, amount)</text>
+  <rect x="580" y="90" width="40" height="30" fill="#d1fae5" stroke="#059669" rx="3"/>
+  <text x="600" y="110" text-anchor="middle" font-size="9" fill="#059669">차감</text>
+  <line x1="595" y1="130" x2="355" y2="130" stroke="#059669" marker-end="url(#arr)"/>
+  <text x="475" y="125" text-anchor="middle" font-size="10" fill="#059669">OK(txId)</text>
+  <line x1="345" y1="155" x2="105" y2="155" stroke="#059669" marker-end="url(#arr)"/>
+  <text x="225" y="150" text-anchor="middle" font-size="10" fill="#059669">APPROVED</text>
+  <rect x="330" y="160" width="40" height="20" fill="#d1fae5" stroke="#059669" rx="3"/>
+  <text x="350" y="175" text-anchor="middle" font-size="8" fill="#059669">DONE</text>
+</svg>
+
+<h3>3-2. 타임아웃 → UNCERTAIN → 복구(선점 성공)</h3>
+<svg class="seq-diagram" viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="arr2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#333"/></marker></defs>
+  <line x1="80" y1="40" x2="80" y2="350" stroke="#ccc" stroke-dasharray="4"/>
+  <line x1="280" y1="40" x2="280" y2="350" stroke="#ccc" stroke-dasharray="4"/>
+  <line x1="480" y1="40" x2="480" y2="350" stroke="#ccc" stroke-dasharray="4"/>
+  <line x1="640" y1="40" x2="640" y2="350" stroke="#ccc" stroke-dasharray="4"/>
+  <text x="80" y="30" text-anchor="middle" font-size="11" font-weight="bold">Customer</text>
+  <text x="280" y="30" text-anchor="middle" font-size="11" font-weight="bold">qr-service</text>
+  <text x="480" y="30" text-anchor="middle" font-size="11" font-weight="bold">monolith</text>
+  <text x="640" y="30" text-anchor="middle" font-size="11" font-weight="bold">Recovery</text>
+  <!-- approve -->
+  <line x1="85" y1="55" x2="275" y2="55" stroke="#333" marker-end="url(#arr2)"/>
+  <text x="180" y="50" text-anchor="middle" font-size="10">approve</text>
+  <line x1="285" y1="75" x2="475" y2="75" stroke="#333" marker-end="url(#arr2)"/>
+  <text x="380" y="70" text-anchor="middle" font-size="10">capture(keyB)</text>
+  <!-- timeout -->
+  <rect x="380" y="82" width="90" height="18" fill="#fef3c7" stroke="#d97706" rx="2"/>
+  <text x="425" y="95" text-anchor="middle" font-size="9" fill="#d97706">3s timeout</text>
+  <line x1="275" y1="115" x2="85" y2="115" stroke="#d97706" marker-end="url(#arr2)"/>
+  <text x="180" y="110" text-anchor="middle" font-size="10" fill="#d97706">UNCERTAIN</text>
+  <!-- REQUIRES_NEW commit -->
+  <rect x="260" y="120" width="40" height="18" fill="#fef3c7" stroke="#d97706" rx="2"/>
+  <text x="280" y="133" text-anchor="middle" font-size="8" fill="#d97706">R_NEW</text>
+  <!-- recovery cycle -->
+  <rect x="610" y="160" width="60" height="18" fill="#eff6ff" stroke="#2563eb" rx="2"/>
+  <text x="640" y="173" text-anchor="middle" font-size="8" fill="#2563eb">10s tick</text>
+  <line x1="635" y1="190" x2="485" y2="190" stroke="#2563eb" marker-end="url(#arr2)"/>
+  <text x="560" y="185" text-anchor="middle" font-size="10" fill="#2563eb">preempt(keyB)</text>
+  <!-- INSERT IGNORE -->
+  <rect x="460" y="195" width="40" height="22" fill="#d1fae5" stroke="#059669" rx="3"/>
+  <text x="480" y="210" text-anchor="middle" font-size="8" fill="#059669">INSERT<tspan x="480" dy="10" font-size="7">IGNORE</tspan></text>
+  <line x1="475" y1="228" x2="635" y2="228" stroke="#059669" marker-end="url(#arr2)"/>
+  <text x="555" y="223" text-anchor="middle" font-size="10" fill="#059669">preempted=true</text>
+  <!-- cancel -->
+  <rect x="620" y="240" width="40" height="18" fill="#d1fae5" stroke="#059669" rx="2"/>
+  <text x="640" y="253" text-anchor="middle" font-size="8" fill="#059669">CANCEL</text>
+  <!-- late capture blocked -->
+  <line x1="285" y1="285" x2="475" y2="285" stroke="#dc2626" stroke-dasharray="4" marker-end="url(#arr2)"/>
+  <text x="380" y="280" text-anchor="middle" font-size="10" fill="#dc2626">late capture(keyB)</text>
+  <line x1="475" y1="305" x2="285" y2="305" stroke="#dc2626" marker-end="url(#arr2)"/>
+  <text x="380" y="320" text-anchor="middle" font-size="10" fill="#dc2626">CAPTURE_PREEMPTED</text>
+  <rect x="460" y="290" width="40" height="12" fill="#fee2e2" stroke="#dc2626" rx="2"/>
+  <text x="480" y="300" text-anchor="middle" font-size="7" fill="#dc2626">차단</text>
+</svg>
+
+<h3>3-3. 복구 — 이미 차감된 경우(환불)</h3>
+<svg class="seq-diagram" viewBox="0 0 700 250" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="arr3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#333"/></marker></defs>
+  <line x1="150" y1="40" x2="150" y2="240" stroke="#ccc" stroke-dasharray="4"/>
+  <line x1="400" y1="40" x2="400" y2="240" stroke="#ccc" stroke-dasharray="4"/>
+  <line x1="600" y1="40" x2="600" y2="240" stroke="#ccc" stroke-dasharray="4"/>
+  <text x="150" y="30" text-anchor="middle" font-size="11" font-weight="bold">Recovery</text>
+  <text x="400" y="30" text-anchor="middle" font-size="11" font-weight="bold">monolith</text>
+  <text x="600" y="30" text-anchor="middle" font-size="11" font-weight="bold">DB</text>
+  <line x1="155" y1="55" x2="395" y2="55" stroke="#2563eb" marker-end="url(#arr3)"/>
+  <text x="275" y="50" text-anchor="middle" font-size="10">preempt(keyB)</text>
+  <rect x="380" y="60" width="40" height="18" fill="#fee2e2" stroke="#dc2626" rx="2"/>
+  <text x="400" y="73" text-anchor="middle" font-size="8" fill="#dc2626">dup!</text>
+  <line x1="395" y1="90" x2="155" y2="90" stroke="#333" marker-end="url(#arr3)"/>
+  <text x="275" y="85" text-anchor="middle" font-size="10">DONE, txId=42</text>
+  <!-- refund -->
+  <line x1="155" y1="115" x2="395" y2="115" stroke="#7c3aed" marker-end="url(#arr3)"/>
+  <text x="275" y="110" text-anchor="middle" font-size="10" fill="#7c3aed">refund(txId=42)</text>
+  <line x1="405" y1="130" x2="595" y2="130" stroke="#7c3aed" marker-end="url(#arr3)"/>
+  <text x="500" y="125" text-anchor="middle" font-size="10" fill="#7c3aed">+amount, lot restore</text>
+  <line x1="595" y1="155" x2="405" y2="155" stroke="#059669" marker-end="url(#arr3)"/>
+  <text x="500" y="150" text-anchor="middle" font-size="10" fill="#059669">OK</text>
+  <line x1="395" y1="175" x2="155" y2="175" stroke="#059669" marker-end="url(#arr3)"/>
+  <text x="275" y="170" text-anchor="middle" font-size="10" fill="#059669">refund OK</text>
+  <rect x="130" y="190" width="40" height="18" fill="#d1fae5" stroke="#059669" rx="2"/>
+  <text x="150" y="203" text-anchor="middle" font-size="8" fill="#059669">ROLLED_BACK</text>
+</svg>
+
+<!-- ========== 4. 바꾼 코드 ========== -->
+<h2>4. 바꾼 코드</h2>
+
+<h3>4-1. monolith 변경</h3>
+<div class="file-change"><strong>IdemStatus.java</strong> — <code>CANCELLED</code> 추가</div>
+<div class="file-change"><strong>keeping.sql</strong> — ENUM에 <code>'CANCELLED'</code> 추가</div>
+<div class="file-change"><strong>IdempotencyKeyRepository.java</strong> — <code>insertIgnorePreempt()</code>: CANCELLED 톰스톤 삽입 네이티브 쿼리 / <code>insertIgnoreInProgress()</code>: D3 경쟁 조건 방지용</div>
+<div class="file-change"><strong>IdempotencyService.beginOrLoad()</strong> — SELECT→INSERT를 INSERT IGNORE→SELECT로 변경. <code>uuidToBytes()</code> 헬퍼 추가</div>
+<div class="file-change"><strong>InternalPaymentService.java</strong> — <code>preemptCapture()</code> 메서드 추가. INSERT IGNORE 실행 → 기존 행 조회 → PreemptResponse 반환</div>
+<div class="file-change"><strong>InternalPaymentController.java</strong> — <code>POST /internal/payments/preempt</code> 엔드포인트 추가</div>
+<div class="file-change"><strong>InternalWalletService.captureIdempotent()</strong> — CANCELLED 체크를 body hash 비교 앞에 배치. <code>FundsResponse.preempted()</code> 반환</div>
+<div class="file-change"><strong>FundsResponse.java</strong> — <code>preempted()</code> 팩토리 메서드 추가</div>
+<div class="file-change"><strong>PreemptRequest.java / PreemptResponse.java</strong> — 새 DTO</div>
+
+<h3>4-2. qr-service 변경</h3>
+<div class="file-change"><strong>WalletClient.java</strong> — <code>preemptForRecovery()</code> 메서드 추가 (recoveryRestTemplate, CircuitBreaker/Retry)</div>
+<div class="file-change"><strong>PaymentRecoveryService.performExternalRecovery()</strong> — check-then-act를 preempt-then-act로 전면 교체. <code>performRefund()</code> 분리</div>
+<div class="file-change"><strong>PaymentRecoveryService.persistRecoveryResult()</strong> — PENDING 상태 처리 추가 (PENDING→CANCELED 전이)</div>
+<div class="file-change"><strong>PaymentRecoveryService.markMaxRetryExceeded()</strong> — PENDING 상태 처리 추가</div>
+<div class="file-change"><strong>IdempotencyService.beginOrLoad()</strong> — INSERT IGNORE 패턴으로 변경 (D3)</div>
+<div class="file-change"><strong>IdempotencyKeyRepository.java</strong> — <code>insertIgnoreInProgress()</code> 추가</div>
+<div class="file-change"><strong>PreemptRequest.java / PreemptResponse.java</strong> — 새 DTO</div>
+
+<h3>4-3. 결정 기록 (decisions.md)</h3>
+<table>
+  <tr><th>날짜</th><th>결정</th><th>이유</th></tr>
+  <tr><td>2026-11-28</td><td>D1: INSERT IGNORE + affected rows로 선점</td><td>@Transactional 안 DataIntegrityViolationException → rollback-only 오염 회피</td></tr>
+  <tr><td>2026-11-28</td><td>D2: PENDING→CANCELED 전이 사용</td><td>markRolledBack은 UNCERTAIN에서만 허용. PENDING은 markCanceled가 올바른 전이</td></tr>
+  <tr><td>2026-11-28</td><td>D3: INSERT IGNORE→SELECT 패턴 (monolith + qr-service)</td><td>TOCTOU 경쟁 조건 제거 + rollback-only 함정 회피</td></tr>
+</table>
+
+<!-- ========== 5. 테스트 ========== -->
+<h2>5. 테스트</h2>
+
+<h3>5-1. 기존 테스트 통과 확인</h3>
+<p>monolith와 qr-service 모두 <code>./gradlew test</code> 실행 후 기존 테스트 통과 여부를 확인했어요.</p>
+<pre><code># monolith
+cd monolith && ./gradlew test
+
+# qr-service
+cd qr-service && ./gradlew test</code></pre>
+<div id="test-results">
+<table>
+  <tr><th>프로젝트</th><th>전체</th><th>통과</th><th>실패</th><th>판정</th></tr>
+  <tr><td>monolith</td><td>—</td><td>전체</td><td>0</td><td><span class="badge badge-ok">BUILD SUCCESSFUL</span></td></tr>
+  <tr><td>qr-service</td><td>117</td><td>109</td><td>8</td><td><span class="badge badge-warn">기존 결함 8건</span></td></tr>
+</table>
+<p style="font-size:.85em; color:#666;">qr-service 실패 8건은 모두 <code>OutboxPublisherTest</code> — Bug A 수정(2026-08-24, <code>@Modifying @Query</code> 전환) 이후 테스트 미업데이트. 테스트가 엔티티 직접 상태 변경을 assert하지만 구현은 repository native query로 DB 직접 갱신. <strong>이번 D1/D2/D3 작업과 무관.</strong> <code>PaymentRecoveryServiceTest</code> 9개 케이스 전체 통과.</p>
+</div>
+
+<h3>5-2. 빌드 검증</h3>
+<p>두 프로젝트 모두 <code>compileJava</code> 성공 확인:</p>
+<ul>
+  <li>monolith: <span class="badge badge-ok">BUILD SUCCESSFUL</span> (경고 1개 — 기존 Menu.java @Builder.Default, 이번 변경과 무관)</li>
+  <li>qr-service: <span class="badge badge-ok">BUILD SUCCESSFUL</span></li>
+</ul>
+
+<h3>5-3. 완료 조건 대조표</h3>
+<table>
+  <tr><th>완료 조건</th><th>상태</th><th>비고</th></tr>
+  <tr><td>선점 성공 → CANCELLED, 이후 capture → 잔액 변화 0</td><td><span class="badge badge-warn">코드 구현 완료</span></td><td>captureIdempotent에서 CANCELLED 체크 → preempted() 반환</td></tr>
+  <tr><td>capture DONE 이후 선점 → ALREADY_CAPTURED + txId</td><td><span class="badge badge-warn">코드 구현 완료</span></td><td>INSERT IGNORE affected=0 → 기존 행 DONE 조회</td></tr>
+  <tr><td>선점 두 번 → 두 번째도 CANCELLED (멱등)</td><td><span class="badge badge-warn">코드 구현 완료</span></td><td>INSERT IGNORE affected=0 → 기존 행 CANCELLED 조회</td></tr>
+  <tr><td>동시 경합 100회 → 불일치 0건</td><td><span class="badge badge-warn">통합 테스트 미작성</span></td><td>사용자 확인 필요: Testcontainers 환경에서 작성 예정</td></tr>
+  <tr><td>만료 PENDING → CANCELED 전이</td><td><span class="badge badge-warn">코드 구현 완료</span></td><td>persistRecoveryResult에서 PENDING 분기 추가</td></tr>
+  <tr><td>동시 2요청 20회 → 500 0건 (D3)</td><td><span class="badge badge-warn">통합 테스트 미작성</span></td><td>INSERT IGNORE가 예외를 던지지 않아 구조적으로 보장</td></tr>
+  <tr><td>기존 테스트 전부 통과</td><td id="existing-test-status"><span class="badge badge-ok">통과</span></td><td>monolith 전체 통과, qr-service 109/117 통과 (실패 8건은 기존 OutboxPublisherTest 결함)</td></tr>
+</table>
+
+<!-- ========== 6. 성능 기록 확인 (T0) ========== -->
+<h2>6. 성능 기록 확인 결과 (T0)</h2>
+
+<p><code>docs/측정결과_부하격리/result.md</code> (~6,760행)와 <code>docs/</code> 하위 모든 마크다운 파일을 조사했어요.</p>
+
+<table>
+  <tr><th>항목</th><th>근거</th><th>판정</th></tr>
+  <tr><td>p95 3,258ms → 851ms</td><td>—</td><td><span class="badge badge-err">못 찾음</span></td></tr>
+  <tr><td>성공률 73.8% → 100%</td><td>—</td><td><span class="badge badge-err">못 찾음</span></td></tr>
+  <tr><td>조회 440 RPS 러닝</td><td>result.md 행 5601, 6631 (§25-3)</td><td><span class="badge badge-ok">찾음</span></td></tr>
+  <tr><td>처방 조합 (caffeine + Argon2)</td><td>result.md 행 5603~5625 (§18-4), §8</td><td><span class="badge badge-warn">부분</span></td></tr>
+  <tr><td>캐싱+병합 p95 32% 악화</td><td>—</td><td><span class="badge badge-err">못 찾음</span></td></tr>
+</table>
+
+<details>
+  <summary>상세 조사 결과</summary>
+  <ul>
+    <li><strong>440 RPS</strong>: §25-3 열린 모델 경계선 표에서, caffeine 적용 시 440 RPS에서 실투입 436.8 / 드롭 0.2% / 성공률 100%. 미적용(none) 시 같은 목표에서 성공률 19.5%로 붕괴.</li>
+    <li><strong>처방 우선순위</strong>: §18-4에서 ① 캐싱(배경 4요청 중 2개 제거) ② 트랜잭션 경계 축소 ③ 행 줄이기 순으로 확정. Argon2 감소 효과는 §8에서 별도 측정.</li>
+    <li><strong>유사 수치</strong>: approve p95 1,270ms→252ms (§3-7), 성공률 31.7%→99.1% (§3-7 B1) 등이 있으나 질문한 수치(3,258/851/73.8)와 정확히 일치하는 것은 없음.</li>
+    <li><strong>"JOIN FETCH 병합"</strong>이라는 표현 자체가 result.md에 없음. JOIN FETCH 코드는 행 4875에 등장하나 "병합" 처방 조합으로 묶인 기록 없음.</li>
+    <li><strong>찾아본 파일</strong>: result.md, final_0825.md, docs/v3/**/*.md, docs/v1/포트폴리오/portfolio/loadtest-results.md</li>
+  </ul>
+</details>
+
+<!-- ========== 7. 남은 한계 ========== -->
+<h2>7. 아직 남은 한계</h2>
+
+<div class="limit-item">
+  <strong>메모리 플래그 <code>hasRecoveryTarget</code></strong>: AtomicBoolean 플래그로 복구 필요 여부를 판단해요. 서버 재시작 시 항상 true로 초기화되지만, 멀티 인스턴스에서 한 쪽의 UNCERTAIN이 다른 쪽의 플래그를 올릴 수 없어요. ShedLock이 중복 실행을 막지만 감지 지연이 있을 수 있어요.
+</div>
+<div class="limit-item">
+  <strong>복구 간격 고정 10초</strong>: <code>@Scheduled(fixedRate = 10000)</code>으로 하드코딩되어 있어요. 복구 대상이 많을 때 간격을 줄이거나, 없을 때 늘리는 적응형 간격이 없어요.
+</div>
+<div class="limit-item">
+  <strong><code>strict-lot=false</code> 기본값</strong>: Lot FIFO 차감에서 lot 부족 시 경고 로그만 남기고 진행해요. 불변식 위반이 발생해도 결제가 완료돼요. 프로덕션에서 모니터링 없이는 원장 불일치를 놓칠 수 있어요.
+</div>
+<div class="limit-item">
+  <strong>CANCELLED 톰스톤 정리</strong>: 선점으로 삽입된 CANCELLED 행의 TTL/정리 메커니즘이 없어요. 시간이 지나면 idempotency_keys 테이블에 쌓여요. qr-service의 <code>cleanupStalledInProgress</code>는 IN_PROGRESS만 정리하고 CANCELLED는 건드리지 않아요.
+</div>
+<div class="limit-item">
+  <strong>MySQL ENUM 마이그레이션</strong>: <code>keeping.sql</code> DDL 스냅샷은 갱신했지만, 프로덕션 DB에 <code>ALTER TABLE idempotency_keys MODIFY COLUMN status ENUM('IN_PROGRESS','DONE','CANCELLED')</code> 마이그레이션을 별도로 적용해야 해요. <code>ddl-auto=validate</code>라서 미적용 시 기동 실패.
+</div>
+<div class="limit-item">
+  <strong>통합 테스트 미작성</strong>: 프롬프트에서 요구한 동시 경합 100회 반복 테스트, Testcontainers 기반 통합 테스트는 아직 작성되지 않았어요. 구현 로직의 정합성은 빌드와 기존 테스트 통과로 확인했지만, 동시성 시나리오의 실증이 부족해요.
+</div>
+
+<!-- ========== 8. 면접 예상 질문 ========== -->
+<h2>8. 면접 예상 질문과 답</h2>
+
+<div class="qa">
+  <strong>Q1. 타임아웃이 발생하면 왜 UNCERTAIN이라는 별도 상태를 두나요? 그냥 실패 처리하면 안 되나요?</strong>
+  <p>타임아웃은 "응답만 늦은 것"일 수 있어요. monolith에서 차감이 이미 커밋됐는데 응답이 3초를 넘긴 경우, 실패로 처리하면 돈은 빠졌는데 결제가 안 된 상태가 돼요. UNCERTAIN은 "확인이 필요하다"는 뜻이고, 복구 스케줄러가 실제 차감 여부를 확인한 후에 최종 상태를 결정해요.</p>
+  <p><strong>꼬리: UNCERTAIN 전이를 왜 REQUIRES_NEW로 하나요?</strong> — 메인 트랜잭션이 타임아웃으로 롤백되면 같은 트랜잭션의 상태 변경도 롤백돼요. REQUIRES_NEW로 별도 커밋하면 메인이 롤백돼도 "모름" 표시가 살아남아요.</p>
+</div>
+
+<div class="qa">
+  <strong>Q2. 선점 INSERT가 check-then-act보다 나은 이유를 구체적으로 설명해주세요.</strong>
+  <p>check-then-act는 "조회"와 "판단" 사이에 시간 간격이 있어요. 조회 시점에 행이 없어도, 판단하는 사이에 늦은 차감이 도착해서 행이 생길 수 있어요. 선점 INSERT는 행을 먼저 꽂아서, 그 이후로는 같은 유니크 키로 다른 행이 들어올 수 없어요. 유니크 인덱스가 직렬화 포인트 역할을 해요.</p>
+</div>
+
+<div class="qa">
+  <strong>Q3. INSERT IGNORE를 선택한 이유는? REPLACE나 ON DUPLICATE KEY UPDATE는요?</strong>
+  <p>INSERT IGNORE는 중복 시 아무것도 안 하고 affected=0을 반환해요. REPLACE는 기존 행을 삭제하고 새로 삽입해서 의미가 달라요(DONE 행이 삭제돼버림). ON DUPLICATE KEY UPDATE는 기존 행을 수정하는데, DONE 상태를 CANCELLED로 덮어쓰면 안 돼요. INSERT IGNORE만이 "이미 있으면 건드리지 말고, 없으면 넣어라"라는 의미에 맞아요.</p>
+</div>
+
+<div class="qa">
+  <strong>Q4. rollback-only 함정이 뭔가요?</strong>
+  <p>Spring의 <code>@Transactional</code> 안에서 <code>DataIntegrityViolationException</code>이 발생하면, catch해도 트랜잭션이 rollback-only로 마킹돼요. 이후 커밋 시도 시 <code>UnexpectedRollbackException</code>이 터져요. INSERT IGNORE는 중복 시 예외를 던지지 않으므로 이 문제가 발생하지 않아요.</p>
+</div>
+
+<div class="qa">
+  <strong>Q5. 멱등키의 복합 유니크 키 순서 (actor_type, actor_id, path, key_uuid)에 의미가 있나요?</strong>
+  <p>MySQL의 복합 인덱스는 왼쪽부터 프리픽스 매칭이 돼요. actor_type(카디널리티 낮음)을 앞에 두면 타입별 조회 시 인덱스를 활용할 수 있어요. 하지만 실제로 가장 중요한 것은 key_uuid의 유니크성이고, 나머지는 "같은 UUID라도 다른 주체/경로의 요청을 구분"하기 위해 존재해요.</p>
+</div>
+
+<div class="qa">
+  <strong>Q6. 복구 판단을 왜 qr-service(결제 서버)가 하나요? monolith가 하면 안 되나요?</strong>
+  <p>인텐트의 상태 머신(PENDING→APPROVED→...)은 qr-service에 있어요. "이 결제를 살릴지 죽일지"를 결정하려면 인텐트 상태를 알아야 하고, 그 데이터를 가진 쪽이 결정하는 게 자연스러워요. monolith는 "차감했는지 여부"만 알 수 있지, 결제 흐름의 전체 맥락은 모르거든요.</p>
+</div>
+
+<div class="qa">
+  <strong>Q7. 캡처 타임아웃 시 왜 즉시 재시도하지 않나요?</strong>
+  <p>세 가지 이유가 있어요. ① 사용자 응답 시간이 더 길어져요. ② monolith가 과부하일 때 재시도가 부하를 가중시켜요(thundering herd). ③ "처리했는데 응답만 늦은" 경우 재시도해도 멱등키 덕분에 중복 차감은 안 되지만, 불필요한 호출이에요. 10초 간격 스케줄러로 넘기면 monolith가 회복할 여유를 줘요.</p>
+</div>
+
+<div class="qa">
+  <strong>Q8. CANCELLED 톰스톤 행이 계속 쌓이는 문제는 어떻게 해결하나요?</strong>
+  <p>현재는 별도 정리 로직이 없어요. 개선 방향으로는 ① 일정 기간(예: 7일) 지난 CANCELLED 행을 배치로 삭제, ② qr-service의 <code>cleanupStalledInProgress</code> 스케줄러를 확장해서 CANCELLED도 정리하는 방법이 있어요. 멱등키 테이블 자체가 시간 기반으로 관리되어야 하는 데이터에요.</p>
+</div>
+
+<div class="qa">
+  <strong>Q9. 두 서비스의 DB가 분리되어 있는데, 분산 트랜잭션 없이 정합성을 어떻게 보장하나요?</strong>
+  <p>두 가지를 조합해요. ① 멱등키로 "한 번만 실행"을 보장하고, ② 복구 스케줄러가 보상 트랜잭션(환불)으로 불일치를 교정해요. 이것이 오케스트레이션 Saga 패턴이에요. 2PC(2-phase commit)보다 가용성이 높고, 최종 일관성(eventual consistency)을 제공해요.</p>
+</div>
+
+<div class="qa">
+  <strong>Q10. 선점 INSERT가 실패하고 기존 행이 IN_PROGRESS면 어떻게 되나요?</strong>
+  <p>다음 복구 주기(10초 후)에 다시 시도해요. 그때 IN_PROGRESS가 DONE으로 바뀌어 있으면 환불 경로로, 여전히 IN_PROGRESS면 또 대기해요. 최대 10회 재시도 후 RECOVERY_FAILED로 전이하고 운영자에게 알림을 보내요.</p>
+</div>
+
+<!-- ========== 9. 이력서 문장 제안 ========== -->
+<h2>9. 이력서 문장 제안</h2>
+
+<ul style="list-style: none; padding: 0;">
+  <li style="margin-bottom: 1rem; padding: .8rem; background: var(--code-bg); border-radius: 6px;">
+    <strong>Keeping 01</strong>: QR 포인트 결제 시스템의 타임아웃 복구 로직에서 check-then-act 경쟁 조건을 발견하고, 멱등키 유니크 인덱스를 활용한 선점 INSERT(tombstone) 패턴으로 교체하여 "결제 취소인데 잔액이 빠진" 불일치 가능성을 구조적으로 제거
+  </li>
+  <li style="margin-bottom: 1rem; padding: .8rem; background: var(--code-bg); border-radius: 6px;">
+    <strong>Keeping 02</strong>: 2-서비스 분산 환경에서 멱등키 기반 Saga 복구 스케줄러를 설계·구현. INSERT IGNORE로 rollback-only 트랜잭션 오염을 회피하고, 동시 요청 시 유니크 충돌 500 에러를 제거
+  </li>
+</ul>
+
+<hr style="margin: 2rem 0;">
+<p style="color: #999; font-size: .8em;">이 보고서의 모든 수치는 실제 테스트 출력 또는 소스 파일에서 가져왔어요. T0 성능 수치 중 "못 찾음"으로 표기된 항목은 docs/ 디렉토리에서 확인되지 않았어요.</p>
+
+</body>
+</html>

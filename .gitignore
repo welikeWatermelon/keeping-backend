@@ -4,13 +4,11 @@ build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/
-docs/**/*.md
 !**/CLAUDE.md
 !.claude/commands/*.md
 **/gradle.properties
 # .claude 로컬 전용 파일만 제외 (프로젝트 설정은 커밋)
 .claude/settings.local.json
-/docker-compose.yml
 
 ### STS ###
 .apt_generated
@@ -69,6 +67,11 @@ src/main/generated/
 src/resources/keeping-firebase-adminsdk.json
 src/resources/firebase/keeping-firebase-adminsdk.json
 src/resources/application.yml
+
+### AI tool directories ###
+.claude-watch/
+.omc/
+**/.omc/
 
 ### Claude Code Files ###
 # CLAUDE.md는 각 디렉토리에서 직접 git add -f 로 추가 (tracked 상태 유지)

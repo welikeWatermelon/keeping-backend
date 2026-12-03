@@ -1,32 +1,208 @@
+# docker-compose.msa.yml
+# MSA 버전 - Nginx Gateway + QR Service 포함
+#
+# 사용법:
+#   docker compose -f docker-compose.msa.yml up -d
+#
+# 구성:
+#   - nginx: API Gateway (포트 80)
+#   - monolith: 기존 Spring Boot 앱 (내부 8080)
+#   - qr-service: QR 토큰 생성 + QR 결제 처리 (내부 8081)
+#   - mysql: 데이터베이스
+#   - redis: 캐시 + QR 토큰 저장
+
+version: '3.8'
+
 services:
-  wiremock:
-    image: wiremock/wiremock:3.5.4
-    container_name: backend-wiremock-1
-    ports:
-      - "18080:8080"
-    volumes:
-      - ./wiremock:/home/wiremock
-    environment:
-      # 힙/GC: OOM 방지 + OOM 나면 바로 죽여서 재시작 되게(먹통 방지)
-      JAVA_TOOL_OPTIONS: >-
-        -Xms256m -Xmx1024m
-        -XX:+UseG1GC
-        -XX:+ExitOnOutOfMemoryError
-        -XX:+HeapDumpOnOutOfMemoryError
-        -XX:HeapDumpPath=/home/wiremock/heapdump.hprof
-    command:
-      - --port=8080
-      - --global-response-templating
-      - --verbose
-
-      # Request journal 크기 제한 (OOM 방지)
-      - --max-request-journal-entries=1000
-
-      # 템플릿 캐시 제한 (3.7.0 이전은 기본 unlimited라 OOM 위험)
-      - --max-template-cache-entries=1000
-
-      # 부하 테스트 시 Jetty 스레드/async 튜닝
-      - --container-threads=50
-      - --async-response-enabled=true
-      - --async-response-threads=50
+  # ==========================================
+  # API Gateway (Nginx)
+  # ==========================================
+  nginx:
+    image: nginx:alpine
+    container_name: keeping-nginx
     restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - monolith
+      - qr-service
+    networks:
+      - keeping-network
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # ==========================================
+  # 기존 모놀리스 (내부 전용)
+  # ==========================================
+  monolith:
+    image: ${DOCKER_USERNAME}/keeping-backend:latest
+    container_name: keeping-monolith
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # 테스트용 포트 노출
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/keeping?useSSL=false&serverTimezone=Asia/Seoul&characterEncoding=UTF-8&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-1234}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      APP_AUTH_JWT_SECRET: ${JWT_SECRET}
+      PAYMENT_TOSS_SECRET_KEY: ${TOSS_SECRET_KEY:-test_sk_Gv6LjeKD8aBnMEWAZA0Y3wYxAdXy}
+      CLOUD_AWS_CREDENTIALS_ACCESS_KEY: ${AWS_ACCESS_KEY:-}
+      CLOUD_AWS_CREDENTIALS_SECRET_KEY: ${AWS_SECRET_KEY:-}
+      CLOUD_AWS_REGION_STATIC: ${AWS_REGION:-ap-northeast-2}
+      CLOUD_AWS_S3_BUCKET: ${AWS_S3_BUCKET:-}
+      # ⚠️ 개발 테스트 시에만 true. 운영 배포 전 반드시 false 확인
+      LOADTEST_BACKDOOR_ENABLED: ${LOADTEST_BACKDOOR_ENABLED:-false}
+      JAVA_OPTS: "-Xms512m -Xmx1536m"
+      FE_BASE_URL: ${FE_BASE_URL:-http://localhost:3030}
+    networks:
+      - keeping-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # ==========================================
+  # QR Service (QR 토큰 생성 + 결제 처리)
+  # ==========================================
+  qr-service:
+    image: ${DOCKER_USERNAME}/keeping-qr-service:latest
+    container_name: keeping-qr-service
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    expose:
+      - "8081"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_URL: jdbc:mysql://mysql:3306/payment_service?useSSL=false&serverTimezone=Asia/Seoul&characterEncoding=UTF-8&allowPublicKeyRetrieval=true
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-1234}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET}
+      MONOLITH_URL: http://monolith:8080
+      TOSS_SECRET_KEY: ${TOSS_SECRET_KEY:-test_sk_Gv6LjeKD8aBnMEWAZA0Y3wYxAdXy}
+      INTERNAL_AUTH_TOKEN: internal-service-token-12345
+    networks:
+      - keeping-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # ==========================================
+  # MySQL 데이터베이스
+  # ==========================================
+  mysql:
+    image: mysql:8.0
+    container_name: keeping-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-1234}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-keeping}
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    ports:
+      - "3307:3306"  # 로컬 MySQL과 충돌 방지
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --max_connections=200
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - keeping-network
+
+  # ==========================================
+  # Redis 캐시 + QR 토큰 저장
+  # ==========================================
+  redis:
+    image: redis:7-alpine
+    container_name: keeping-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - keeping-network
+
+  # ==========================================
+  # Prometheus (observability 프로파일)
+  # 기동: docker compose -f docker-compose.msa.yml --profile observability up -d
+  # ==========================================
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: keeping-prometheus
+    restart: unless-stopped
+    profiles: ["observability"]
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    networks:
+      - keeping-network
+
+  # ==========================================
+  # Grafana (observability 프로파일)
+  # ==========================================
+  grafana:
+    image: grafana/grafana:latest
+    container_name: keeping-grafana
+    restart: unless-stopped
+    profiles: ["observability"]
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks:
+      - keeping-network
+
+volumes:
+  mysql_data:
+  redis_data:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  keeping-network:
+    driver: bridge
