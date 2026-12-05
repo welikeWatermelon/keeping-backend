@@ -176,8 +176,8 @@ public void recoverStoreUpdate(Exception e, Store store) {
 ### Actuator
 
 ```bash
-curl http://localhost:8082/actuator/health
-curl http://localhost:8082/actuator/circuitbreakers
+curl http://localhost:8081/actuator/health
+curl http://localhost:8081/actuator/circuitbreakers
 ```
 
 응답에는 각 CB의 `state`(CLOSED/OPEN/HALF_OPEN), `failureRate`, `numberOfNotPermittedCalls`가 나온다.
@@ -199,10 +199,10 @@ for i in {1..10}; do
   curl -H "Authorization: Bearer $TOKEN" \
        -H "Idempotency-Key: $(uuidgen)" \
        -d '{"pin":"123456"}' \
-       http://localhost:8082/payments/XXX/approve
+       http://localhost:8081/payments/XXX/approve
 done
 # CB 상태 확인 → OPEN 됐는지
-curl http://localhost:8082/actuator/circuitbreakers
+curl http://localhost:8081/actuator/circuitbreakers
 # payment_intent 테이블에서 status=UNCERTAIN 확인
 # monolith 재시작 후 ~10초 내 자동 복구 로그 관찰
 ```

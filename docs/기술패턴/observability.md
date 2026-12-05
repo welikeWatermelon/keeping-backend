@@ -96,7 +96,7 @@ scrape_configs:
       - targets: ['host.docker.internal:8080']
 ```
 
-현재는 **monolith(8080)만 스크레이프** 설정되어 있다. qr-service(8082)는 누락된 상태 — MSA 구성을 감시하려면 다음과 같이 확장해야 한다:
+현재는 **monolith(8080)만 스크레이프** 설정되어 있다. qr-service(8081)는 누락된 상태 — MSA 구성을 감시하려면 다음과 같이 확장해야 한다:
 
 ```yaml
 scrape_configs:
@@ -107,7 +107,7 @@ scrape_configs:
   - job_name: 'keeping-qr-service'
     metrics_path: /actuator/prometheus
     static_configs:
-      - targets: ['qr-service:8082']
+      - targets: ['qr-service:8081']
 ```
 
 `monitoring/load-tests/results/` 에는 k6 부하 테스트의 기준선 결과가 쌓여 있다. 성능 회귀 감지에 활용.

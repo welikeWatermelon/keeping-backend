@@ -136,8 +136,8 @@ services:
     container_name: qr-service
 
     expose:
-      - "8082"
-    # 8082 포트 (모놀리스와 다름!)
+      - "8081"
+    # 8081 포트 (모놀리스와 다름!)
 
     environment:
       - SPRING_PROFILES_ACTIVE=docker
@@ -162,7 +162,7 @@ services:
     restart: unless-stopped
 
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8082/actuator/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -303,7 +303,7 @@ docker compose ps
 # NAME          STATUS          PORTS
 # nginx         Up (healthy)    0.0.0.0:80->80/tcp
 # monolith      Up (healthy)    8080/tcp
-# qr-service    Up (healthy)    8082/tcp
+# qr-service    Up (healthy)    8081/tcp
 # mysql         Up (healthy)    0.0.0.0:3306->3306/tcp
 # redis         Up (healthy)    0.0.0.0:6379->6379/tcp
 ```
@@ -371,7 +371,7 @@ docker compose up -d monolith
 docker compose exec nginx wget -qO- http://monolith:8080/actuator/health
 
 # nginx에서 qr-service 호출
-docker compose exec nginx wget -qO- http://qr-service:8082/actuator/health
+docker compose exec nginx wget -qO- http://qr-service:8081/actuator/health
 
 # qr-service에서 monolith 호출 (ACL 테스트)
 docker compose exec qr-service curl http://monolith:8080/actuator/health

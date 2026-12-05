@@ -4,7 +4,7 @@
 
 `nginx/nginx.conf`는 단일 진입점으로 다음 세 가지를 담당한다.
 
-1. **경로 기반 라우팅** — `/api/qr`, `/cpqr/*/initiate`, `/payments/*/approve`, `/api/payments/intent/*` 는 `qr-service:8082`로, 나머지는 `monolith:8080`으로.
+1. **경로 기반 라우팅** — `/api/qr`, `/cpqr/*/initiate`, `/payments/*/approve`, `/api/payments/intent/*` 는 `qr-service:8081`로, 나머지는 `monolith:8080`으로.
 2. **`/internal/*` 외부 차단** — 403 Forbidden을 Nginx 레벨에서 즉시 반환.
 3. **인증 불필요 경로 분리** — 로그인·OAuth·헬스체크는 JWT 없이 통과.
 

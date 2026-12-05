@@ -164,7 +164,7 @@ docker compose ps
 # 헬스체크
 curl http://localhost/health          # Nginx
 curl http://localhost:8080/actuator/health
-curl http://localhost:8082/actuator/health  # qr-service (expose만 돼 있으면 ssh 내부에서만 가능)
+curl http://localhost:8081/actuator/health  # qr-service (expose만 돼 있으면 ssh 내부에서만 가능)
 ```
 
 로그 감시는 별도 탭에서:

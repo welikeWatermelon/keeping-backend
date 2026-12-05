@@ -142,7 +142,7 @@ cache:
 
 # monolith/src/main/resources/application.yml (독립 Gradle 프로젝트)
 qr-service:
-  url: ${QR_SERVICE_URL:http://qr-service:8082}
+  url: ${QR_SERVICE_URL:http://qr-service:8081}
   webhook:
     enabled: ${QR_WEBHOOK_ENABLED:true}
 internal:

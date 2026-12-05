@@ -23,7 +23,7 @@ docs/
 - [overview.md](./아키텍처/overview.md) — 전체 아키텍처·토폴로지·스택
 - [service-communication.md](./아키텍처/service-communication.md) — ACL, `/internal`, `X-Internal-Auth`, webhook
 - [jwt-authentication.md](./아키텍처/jwt-authentication.md) — JWT 검증 방식
-- [qr-payment-flow.md](./아키텍처/qr-payment-flow.md) · [qr-payment-sequence.md](./아키텍처/qr-payment-sequence.md) — QR 결제 흐름·시퀀스
+- [qr-payment.md](./아키텍처/qr-payment.md) — QR 결제 흐름·시퀀스·코드 매핑·상태 전이
 - [nginx-gateway.md](./아키텍처/nginx-gateway.md) — Nginx 라우팅
 - [ADR-001-push-based-caching.md](./아키텍처/ADR-001-push-based-caching.md) — PUSH 캐시 선택 배경
 - [ADR-002-payment-stability-enhancement.md](./아키텍처/ADR-002-payment-stability-enhancement.md) — 결제 안정성 보강
@@ -49,19 +49,17 @@ docs/
 
 ## 측정/ — "병목은 어디였고 어떻게 개선했지?"
 
-- [병목개선_실행절차.md](./측정/병목개선_실행절차.md) — 측정 실행 절차
+- [측정가이드.md](./측정/측정가이드.md) — 측정 환경·절차·판정 규칙·캐싱 개선 (통합)
 - [병목개선_JFR가이드.md](./측정/병목개선_JFR가이드.md) — JFR 프로파일링
-- [부하격리_result.md](./측정/부하격리_result.md) — 부하 격리 측정 결과
-- [최종정리_0825.md](./측정/최종정리_0825.md) — 측정 최종 정리
+- [부하격리_result.md](./측정/부하격리_result.md) — 부하 격리 측정 원시 데이터
+- [최종정리_0825.md](./측정/최종정리_0825.md) — 측정 최종 서술 골격
 
 ## 포트폴리오/ — "면접·포트폴리오에서 뭘 보여주지?"
 
-- [최종정리_학습과이력서.md](./포트폴리오/최종정리_학습과이력서.md) — 전체 요약·이력서 문장·면접 Q&A
-- [tech-highlights.md](./포트폴리오/tech-highlights.md) — 기술 하이라이트
-- [payment-safety-design.md](./포트폴리오/payment-safety-design.md) — 결제 안전 설계
-- [loadtest-results.md](./포트폴리오/loadtest-results.md) — 부하테스트 결과
-- [interview-qna.md](./포트폴리오/interview-qna.md) — 면접 Q&A
-- [technical-review.md](./포트폴리오/technical-review.md) — 기술 리뷰
+- [포트폴리오_최종.md](./포트폴리오/포트폴리오_최종.md) — 기술 하이라이트·면접 Q&A·수치 출처 (통합)
+- [최종정리_학습과이력서.md](./포트폴리오/최종정리_학습과이력서.md) — 이력서 복붙용 문장·핵심 Q&A 압축
+- [loadtest-results.md](./포트폴리오/loadtest-results.md) — 부하테스트 원시 결과
+- [포폴_02-3_초안.md](./포트폴리오/포폴_02-3_초안.md) — 외부 PG Saga 설계
 
 ## 아카이브/ — 작업 로그 (동결)
 

@@ -13,7 +13,7 @@
 
 | 항목 | 값 | 위치 |
 |---|---|---|
-| Metrics | Micrometer + Prometheus | `/actuator/prometheus` (monolith:8080, qr-service:8082) |
+| Metrics | Micrometer + Prometheus | `/actuator/prometheus` (monolith:8080, qr-service:8081) |
 | Tracing | Micrometer Tracing + Brave (B3 헤더) | `RestTemplate` 자동 계측 |
 | Logging | Logback + MDC | 패턴에 `traceId`/`spanId` 포함 |
 | Scrape | Prometheus 컨테이너 (observability 프로파일) | `monitoring/prometheus.yml` |
@@ -359,8 +359,8 @@ docker logs backend-monolith-1 backend-qr-service-1 2>&1 | grep "$PUBLIC_ID"
 2) Grafana — uncertain_count 시계열이 계단식으로 상승 중
 3) 즉시 확인:
    curl -s http://localhost:8080/actuator/health   # monolith 상태
-   curl -s http://localhost:8082/actuator/health   # qr-service 상태
-   curl -s http://localhost:8082/actuator/circuitbreakers | jq '.circuitBreakers[] | {name, state}'
+   curl -s http://localhost:8081/actuator/health   # qr-service 상태
+   curl -s http://localhost:8081/actuator/circuitbreakers | jq '.circuitBreakers[] | {name, state}'
 4) monolith down 확인 → 복구 (재배포/재시작)
 5) 복구 후:
    - walletClient CB가 HALF_OPEN → CLOSED 로 자가 복구되는지 확인 (~30초)

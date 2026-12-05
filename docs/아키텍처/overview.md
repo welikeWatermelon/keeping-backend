@@ -10,7 +10,7 @@
 |---|---|---|---|
 | **Nginx** | 80 | nginx:alpine | 경로 기반 라우팅, `/internal/*` 외부 차단 |
 | **monolith** | 8080 | Spring Boot 3.5.5 / Java 21 | 인증(OAuth/JWT), 회원, 매장/메뉴, 지갑, 선결제, 알림, 통계 |
-| **qr-service** | 8082 | Spring Boot 3.x / Java 17 | QR 토큰 발급, CPQR 결제 의도 생성/승인, UNCERTAIN 자동 복구 |
+| **qr-service** | 8081 | Spring Boot 3.x / Java 17 | QR 토큰 발급, CPQR 결제 의도 생성/승인, UNCERTAIN 자동 복구 |
 | **MySQL** | 3306 | mysql:8.0 | `keeping`(monolith) + `payment_service`(qr-service) 두 논리 DB |
 | **Redis** | 6379 | redis:7-alpine | JWT Refresh 싱글세션, QR 토큰 TTL, WRITE_THROUGH 캐시 |
 
@@ -32,7 +32,7 @@ HTTPS는 Nginx에 직접 설정되어 있지 않으며 상위 로드밸런서(AL
           /payments/*  │                  │
                        ▼                  ▼
            ┌──────────────────┐  ┌──────────────────┐
-           │ qr-service :8082 │  │  monolith :8080  │
+           │ qr-service :8081 │  │  monolith :8080  │
            └──────┬───────────┘  └───┬──────────────┘
                   │  REST (동기, ACL) │
                   │  Webhook (캐시)   │
@@ -64,7 +64,7 @@ C:/keeping/
 │   │   │   └── global/                 # config, exception, response, s3, security
 │   │   └── src/main/resources/         # application.yml 등
 │   │
-│   ├── qr-service/                     # 독립 Spring Boot 프로젝트 (포트 8082)
+│   ├── qr-service/                     # 독립 Spring Boot 프로젝트 (포트 8081)
 │   │   ├── build.gradle, settings.gradle, Dockerfile
 │   │   └── src/main/java/com/ssafy/keeping/qr/
 │   │       ├── acl/                    # ACL 계층 (monolith 호출)
@@ -103,10 +103,9 @@ C:/keeping/
 
 - [service-communication.md](./service-communication.md) — ACL + /internal + 인증
 - [jwt-authentication.md](./jwt-authentication.md) — JWT 검증
-- [qr-payment-flow.md](./qr-payment-flow.md) — QR 결제 전체 흐름
+- [qr-payment.md](./qr-payment.md) — QR 결제 흐름·시퀀스·상태 전이
 - [nginx-gateway.md](./nginx-gateway.md) — Nginx 라우팅
 - [ADR-001-push-based-caching.md](./ADR-001-push-based-caching.md) — 캐시 전략 결정
 - [ADR-002-payment-stability-enhancement.md](./ADR-002-payment-stability-enhancement.md) — 결제 안정성
-- 구현 패턴 → [../patterns/](../patterns/)
-- 운영 가이드 → [../operations/](../operations/)
-- 이행 기록 → [../history/msa-migration-journey.md](../history/msa-migration-journey.md)
+- 구현 패턴 → [../기술패턴/](../기술패턴/)
+- 운영 가이드 → [../운영/](../운영/)

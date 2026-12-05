@@ -14,7 +14,7 @@ Keeping의 서비스 간 통신은 두 축이다.
 └────────────────────┬───────┼───┘
                      │       │ POST /internal/cache/*
             REST     │       ▼
-                     │  ┌──────── qr-service :8082 ──┐
+                     │  ┌──────── qr-service :8081 ──┐
                      └──▶ acl/ (WalletClient 등)     │
                         │ Resilience4j 3등급 CB+Retry│
                         │ IdempotencyService         │
