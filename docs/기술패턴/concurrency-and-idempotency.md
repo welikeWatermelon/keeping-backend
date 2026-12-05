@@ -216,4 +216,4 @@ dst.sharePoints(movable);
 
 - [./resilience.md](./resilience.md) — 서킷브레이커와 UNCERTAIN 복구(멱등성과 결합)
 - [./caching.md](./caching.md) — PUSH 캐시 webhook도 멱등성 원칙 적용
-- [../architecture/service-communication.md](../architecture/service-communication.md)
+- [../아키텍처/service-communication.md](../아키텍처/service-communication.md)

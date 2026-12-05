@@ -140,5 +140,5 @@ jvm_gc_pause_seconds_count
 ## 8. 관련 문서
 
 - [./resilience.md](./resilience.md) — CB 메트릭 해석
-- [../operations/aws-load-test.md](../operations/aws-load-test.md) — 부하 테스트 결과 수집
-- [../architecture/service-communication.md](../architecture/service-communication.md) — TraceId 전파 구간
+- [../운영/aws-load-test.md](../운영/aws-load-test.md) — 부하 테스트 결과 수집
+- [../아키텍처/service-communication.md](../아키텍처/service-communication.md) — TraceId 전파 구간

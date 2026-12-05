@@ -14,7 +14,7 @@ Spring Boot + MySQL + Redis를 같이 올리려면 프리티어 t2.micro로는 �
 | **t3.medium** | 2 | 4 GB | $0.04 | **권장** |
 | t3.large | 2 | 8 GB | $0.08 | 여유 있음 |
 
-두 서비스를 각각 EC2로 띄우는 구성(EC2-A: qr-service, EC2-B: monolith)은 [../history/msa-migration-journey.md](../history/msa-migration-journey.md) 참고.
+두 서비스를 각각 EC2로 띄우는 구성(EC2-A: qr-service, EC2-B: monolith)은 [../아카이브/v1/history/msa-migration-journey.md](../아카이브/v1/history/msa-migration-journey.md) 참고.
 
 **필요한 것**: AWS 계정(결제카드), Docker Desktop, Docker Hub 계정, SSH 클라이언트, 로컬 k6.
 
@@ -234,7 +234,7 @@ grafana:
     GF_SECURITY_ADMIN_PASSWORD: admin
 ```
 
-기본 대시보드 예시는 `backend/monitoring/` 내부에 함께 관리. 중요 지표는 [../patterns/observability.md](../patterns/observability.md) 참고.
+기본 대시보드 예시는 `backend/monitoring/` 내부에 함께 관리. 중요 지표는 [../기술패턴/observability.md](../기술패턴/observability.md) 참고.
 
 ---
 
@@ -294,6 +294,6 @@ AWS Billing → Budgets → $5 정도로 설정하고 80% 도달 시 메일 알�
 
 ## 관련 문서
 
-- 관측성 스택: [../patterns/observability.md](../patterns/observability.md)
-- 실제 분리 구성: [../history/msa-migration-journey.md](../history/msa-migration-journey.md)
+- 관측성 스택: [../기술패턴/observability.md](../기술패턴/observability.md)
+- 실제 분리 구성: [../아카이브/v1/history/msa-migration-journey.md](../아카이브/v1/history/msa-migration-journey.md)
 - 실행 환경: [./docker-compose.md](./docker-compose.md)

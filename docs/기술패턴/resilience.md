@@ -221,4 +221,4 @@ curl http://localhost:8081/actuator/circuitbreakers
 
 - [./concurrency-and-idempotency.md](./concurrency-and-idempotency.md) — `Idempotency-Key`가 재시도 안전을 보장
 - [./caching.md](./caching.md) — PUSH webhook의 fire-and-forget 설계
-- [../architecture/service-communication.md](../architecture/service-communication.md)
+- [../아키텍처/service-communication.md](../아키텍처/service-communication.md)

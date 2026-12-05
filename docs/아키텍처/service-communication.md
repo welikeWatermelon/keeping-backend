@@ -33,7 +33,7 @@ Keeping의 서비스 간 통신은 두 축이다.
 | `MenuClient` | 메뉴 조회·배치 | default | read |
 | `NotificationClient` | 알림 발송 | lenient | read |
 
-상세 설계는 [../patterns/acl-pattern.md](../patterns/acl-pattern.md), 회복탄력성은 [../patterns/resilience.md](../patterns/resilience.md).
+상세 설계는 [../기술패턴/acl-pattern.md](../기술패턴/acl-pattern.md), 회복탄력성은 [../기술패턴/resilience.md](../기술패턴/resilience.md).
 
 ## 3. `/internal` API 엔드포인트
 
@@ -98,19 +98,19 @@ POST /internal/cache/stores/{storeId}
    └─ body 존재 → Redis SET
 ```
 
-자세한 내용: [../patterns/caching.md](../patterns/caching.md).
+자세한 내용: [../기술패턴/caching.md](../기술패턴/caching.md).
 
 ## 6. 장애 처리 개요
 
-- qr-service의 ACL 호출은 **Circuit Breaker + Retry + 용도별 RestTemplate**로 격리. 자세히는 [../patterns/resilience.md](../patterns/resilience.md).
+- qr-service의 ACL 호출은 **Circuit Breaker + Retry + 용도별 RestTemplate**로 격리. 자세히는 [../기술패턴/resilience.md](../기술패턴/resilience.md).
 - `FundsService.capture()`가 타임아웃·서킷 오픈으로 실패하면 Intent는 **UNCERTAIN** 상태로 전이되고, `PaymentRecoveryService`(10초 주기)가 자동 복구한다. 복구 API는 `/internal/payments/check`, `/internal/wallets/{id}/refund` 사용.
 - monolith webhook은 fire-and-forget이므로 캐시 일관성은 **Eventually Consistent**. 원자적 정합성이 필요하면 조회 시 모놀리스 호출로 폴백(`CACHE_MODE=CACHE_ASIDE/NONE`).
 
 ## 7. 멱등성
 
-자금 캡처/환불은 `Idempotency-Key: <UUID>` 헤더 필수. 본문 SHA-256 해시 + 복합 유니크 제약으로 중복 요청을 판정하고, 동일 키 재요청은 저장된 응답 스냅샷을 200으로 replay한다. 자세히는 [../patterns/concurrency-and-idempotency.md](../patterns/concurrency-and-idempotency.md).
+자금 캡처/환불은 `Idempotency-Key: <UUID>` 헤더 필수. 본문 SHA-256 해시 + 복합 유니크 제약으로 중복 요청을 판정하고, 동일 키 재요청은 저장된 응답 스냅샷을 200으로 replay한다. 자세히는 [../기술패턴/concurrency-and-idempotency.md](../기술패턴/concurrency-and-idempotency.md).
 
 ## 8. 관련 문서
 
 - [overview.md](./overview.md), [jwt-authentication.md](./jwt-authentication.md), [qr-payment-flow.md](./qr-payment-flow.md), [nginx-gateway.md](./nginx-gateway.md)
-- [../patterns/acl-pattern.md](../patterns/acl-pattern.md), [../patterns/resilience.md](../patterns/resilience.md), [../patterns/caching.md](../patterns/caching.md), [../patterns/concurrency-and-idempotency.md](../patterns/concurrency-and-idempotency.md)
+- [../기술패턴/acl-pattern.md](../기술패턴/acl-pattern.md), [../기술패턴/resilience.md](../기술패턴/resilience.md), [../기술패턴/caching.md](../기술패턴/caching.md), [../기술패턴/concurrency-and-idempotency.md](../기술패턴/concurrency-and-idempotency.md)

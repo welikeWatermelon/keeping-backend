@@ -112,4 +112,4 @@ monolith가 `storeName` → `name`으로 필드를 리네이밍했다고 가정�
 - [./resilience.md](./resilience.md) — CB/Retry/복구 스케줄러 상세
 - [./caching.md](./caching.md) — PUSH/PULL/NONE 모드
 - [./contract-testing.md](./contract-testing.md) — 계약 기반 호환성 보장
-- [../architecture/service-communication.md](../architecture/service-communication.md) — /internal 엔드포인트 전체 목록
+- [../아키텍처/service-communication.md](../아키텍처/service-communication.md) — /internal 엔드포인트 전체 목록

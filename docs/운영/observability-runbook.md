@@ -1,6 +1,6 @@
 # 관측성 운영 런북
 
-두 가지 운영 시나리오에서 **Prometheus / Grafana / Brave Tracing**을 어떻게 쓰는지 정리한다. 일반론은 [`patterns/observability.md`](../patterns/observability.md)에 있고, 본 문서는 **"이 상황에서 어떤 PromQL을 보고, 어떤 패널을 띄우고, 어떤 trace를 추적할지"**에 집중한다.
+두 가지 운영 시나리오에서 **Prometheus / Grafana / Brave Tracing**을 어떻게 쓰는지 정리한다. 일반론은 [`patterns/observability.md`](../기술패턴/observability.md)에 있고, 본 문서는 **"이 상황에서 어떤 PromQL을 보고, 어떤 패널을 띄우고, 어떤 trace를 추적할지"**에 집중한다.
 
 대상 시나리오:
 
@@ -136,7 +136,7 @@ rate(resilience4j_circuitbreaker_not_permitted_calls_total{name="walletClient"}[
 rate(resilience4j_retry_calls_total{name="walletClient", kind="failed_with_retry"}[5m])
 ```
 
-CB 프로필별 임계값은 [`patterns/resilience.md`](../patterns/resilience.md)에 정리되어 있다 (strict/default/lenient/recovery).
+CB 프로필별 임계값은 [`patterns/resilience.md`](../기술패턴/resilience.md)에 정리되어 있다 (strict/default/lenient/recovery).
 
 ### 1.5 캐시 정합성 — PUSH Webhook 가시화
 
@@ -400,8 +400,8 @@ Phase 2~4는 **서비스 무중단** 으로 적용 가능하며, 이게 갖춰�
 
 ## 4. 관련 문서
 
-- [`patterns/observability.md`](../patterns/observability.md) — 일반론, 트레이스 전파 메커니즘
-- [`patterns/resilience.md`](../patterns/resilience.md) — Circuit Breaker 임계값과 UNCERTAIN 전이 코드
-- [`patterns/concurrency-and-idempotency.md`](../patterns/concurrency-and-idempotency.md) — 멱등성 키 의미 (수동 복구 시 사용)
-- [`patterns/caching.md`](../patterns/caching.md) — PUSH Webhook 설계
+- [`patterns/observability.md`](../기술패턴/observability.md) — 일반론, 트레이스 전파 메커니즘
+- [`patterns/resilience.md`](../기술패턴/resilience.md) — Circuit Breaker 임계값과 UNCERTAIN 전이 코드
+- [`patterns/concurrency-and-idempotency.md`](../기술패턴/concurrency-and-idempotency.md) — 멱등성 키 의미 (수동 복구 시 사용)
+- [`patterns/caching.md`](../기술패턴/caching.md) — PUSH Webhook 설계
 - [`operations/aws-load-test.md`](./aws-load-test.md) — 부하 테스트 결과 분석

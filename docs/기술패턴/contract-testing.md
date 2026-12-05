@@ -179,4 +179,4 @@ Consumer 계약 테스트는 `@SpringBootTest`를 일부러 안 쓰고 **필요�
 
 - 실제 계약 디렉토리: `../../monolith/src/test/resources/contracts/`
 - Base Class: `../../monolith/src/test/java/com/ssafy/keeping/contract/BaseContractTest.java`
-- [../architecture/service-communication.md](../architecture/service-communication.md) — 계약의 주요 대상 API
+- [../아키텍처/service-communication.md](../아키텍처/service-communication.md) — 계약의 주요 대상 API

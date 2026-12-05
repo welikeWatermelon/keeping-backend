@@ -153,7 +153,7 @@ internal:
 
 ## 8. 관련 문서
 
-- [../architecture/ADR-001-push-based-caching.md](../architecture/ADR-001-push-based-caching.md) — PUSH 선택 배경
-- [../architecture/ADR-002-payment-stability-enhancement.md](../architecture/ADR-002-payment-stability-enhancement.md) — webhook 재시도·멱등성 보강
+- [../아키텍처/ADR-001-push-based-caching.md](../아키텍처/ADR-001-push-based-caching.md) — PUSH 선택 배경
+- [../아키텍처/ADR-002-payment-stability-enhancement.md](../아키텍처/ADR-002-payment-stability-enhancement.md) — webhook 재시도·멱등성 보강
 - [./resilience.md](./resilience.md) — Circuit Breaker + fire-and-forget 설계
-- [../architecture/service-communication.md](../architecture/service-communication.md)
+- [../아키텍처/service-communication.md](../아키텍처/service-communication.md)
