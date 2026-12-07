@@ -30,7 +30,7 @@ public class QrTokenService {
   @Value("${qr.intent-wait.enabled:false}")
   private boolean intentWaitEnabled;
 
-  private static final int TTL_SECONDS = 10;
+  private static final int TTL_SECONDS = 60;
   private static final int SESSION_TTL_SECONDS = 180; // 3분
 
   /** QR 토큰 생성 */
