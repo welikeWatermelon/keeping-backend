@@ -4,9 +4,8 @@ on:
   workflow_dispatch:    # 수동 트리거만
 
 env:
-  REGISTRY: ghcr.io
-  MONOLITH_IMAGE: ghcr.io/${{ github.repository_owner }}/keeping-monolith
-  QR_IMAGE: ghcr.io/${{ github.repository_owner }}/keeping-qr-service
+  MONOLITH_IMAGE: ghcr.io/welikewatermelon/keeping-monolith
+  QR_IMAGE: ghcr.io/welikewatermelon/keeping-qr-service
 
 jobs:
   build-and-deploy:
@@ -85,8 +84,8 @@ jobs:
             set -e
             cd ~/keeping/deploy/all-in-one
 
-            # .env의 DOCKER_USERNAME을 ghcr.io 경로로 교체 (public repo → 인증 불필요)
-            sed -i 's|^DOCKER_USERNAME=.*|DOCKER_USERNAME=ghcr.io/${{ github.repository_owner }}|' .env
+            # .env의 DOCKER_USERNAME을 ghcr.io 경로로 교체 (public repo, 인증 불필요)
+            sed -i 's|^DOCKER_USERNAME=.*|DOCKER_USERNAME=ghcr.io/welikewatermelon|' .env
 
             # 최신 이미지 pull
             docker compose pull monolith qr-service
