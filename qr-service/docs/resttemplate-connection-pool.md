@@ -1,3 +1,10 @@
+---
+title: qr-service RestTemplate 커넥션 풀 — 학습 · 진단 · 적용안
+tags: [qr-service]
+created: 2026-12-04
+updated: 2026-12-04
+---
+
 # qr-service RestTemplate 커넥션 풀 — 학습 · 진단 · 적용안
 
 > 대상: qr-service `RestTemplateConfig` (Spring Boot 3.5.5 / Java 17)
@@ -502,3 +509,10 @@ cat /proc/sys/net/ipv4/ip_local_port_range
 - **한 줄 요약**: "용도별 타임아웃 분리 + 커넥션 풀(maxPerRoute)로 연결 재사용·포트 고갈 방지, write 경로 벌크헤드 격리."
 
 - **영문**: "Hardened payment ACL clients by adding Apache HttpClient5 connection pooling on top of purpose-split (read/write/recovery) timeouts; diagnosed that all calls hit a single monolith route and sized maxPerRoute as the real throughput cap, isolating the write path in its own fail-fast pool (bulkhead). Eliminated per-call TCP churn (TIME_WAIT buildup, ephemeral-port exhaustion) and cut handshake overhead via connection reuse."
+
+## 관련 문서
+
+- [[resilience]] — 커넥션풀이 복원력 설계의 핵심 구성요소
+- [[http-client-study-notes]] — 커넥션풀 설계와 HTTP 클라이언트 학습
+- [[loadtest-e2e-howto]] — 커넥션풀 설계의 E2E 부하테스트 검증
+- [[학습_커넥션풀_적용정리]] — 커넥션풀 설계와 적용 학습 정리

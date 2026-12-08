@@ -1,3 +1,10 @@
+---
+title: QR 결제 성능 비교 결과
+tags: [k6]
+created: 2026-08-22
+updated: 2026-08-22
+---
+
 # QR 결제 성능 비교 결과
 
 **테스트 일시**: YYYY-MM-DD
@@ -28,16 +35,19 @@
 ## Grafana 스크린샷
 
 ### 상황1: 모놀리식
+
 - [ ] JVM Heap/GC:
 - [ ] HikariCP 커넥션풀:
 - [ ] HTTP 요청 처리시간:
 
 ### 상황2: MSA (캐시 없음)
+
 - [ ] JVM Heap/GC (모놀리스):
 - [ ] JVM Heap/GC (QR Service):
 - [ ] HikariCP 커넥션풀:
 
 ### 상황3: MSA + 캐싱
+
 - [ ] JVM Heap/GC (모놀리스):
 - [ ] JVM Heap/GC (QR Service):
 - [ ] Redis 캐시 히트율:
@@ -45,11 +55,14 @@
 ## 분석
 
 ### 캐싱 효과 (상황2 vs 상황3)
+
 - Intent: ms → ms (% 개선) — Store/Menu 캐싱 효과
 - Approve: ms → ms (% 개선) — 지갑잔액은 캐싱 불가, 제한적 개선
 
 ### MSA 분리 효과 (상황1 vs 상황2)
+
 - 스레드풀/DB커넥션풀 분리로 인한 격리 효과
 
 ### 결론
+
 -

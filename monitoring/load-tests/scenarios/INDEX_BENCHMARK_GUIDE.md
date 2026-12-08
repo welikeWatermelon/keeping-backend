@@ -1,3 +1,10 @@
+---
+title: idx_recovery 인덱스 성능 벤치마크 가이드
+tags: [monitoring]
+created: 2026-08-22
+updated: 2026-08-22
+---
+
 # idx_recovery 인덱스 성능 벤치마크 가이드
 
 ## 테스트 목적
@@ -191,3 +198,7 @@ DELETE FROM payment_intent WHERE qr_token_id LIKE 'bulk-%';
 DROP INDEX IF EXISTS idx_recovery ON payment_intent;
 CREATE INDEX idx_recovery ON payment_intent(status, expires_at, created_at);
 ```
+
+## 관련 문서
+
+- [[breakpoint-analysis-report]] — 브레이크포인트 분석과 인덱스 벤치마크 방법론

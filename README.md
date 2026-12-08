@@ -1,8 +1,15 @@
+---
+title: Keeping
+tags: []
+created: 2025-12-09
+updated: 2026-12-04
+---
+
 <div align="center">
 
 # Keeping
 
-### 선결제 포인트 기반 QR 결제 플랫폼
+## 선결제 포인트 기반 QR 결제 플랫폼
 
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.5-6DB33F?logo=springboot&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-21%20%2F%2017-007396?logo=openjdk&logoColor=white)
@@ -161,6 +168,7 @@ backend/
 ## 3. 전체 기능 목록
 
 ### 인증 (Auth)
+
 - OAuth2 카카오 로그인 + JWT(HS256) 발급/검증 (Access 15분 / Refresh 14일)
 - Refresh Token 싱글 세션 + 로테이션 (Redis key `auth:refresh:active:{role}:{userId}`)
 - 6자리 PIN 인증 (BCrypt, 5회 실패 시 5분 잠금, 낙관적 락)
@@ -169,6 +177,7 @@ backend/
 - 부하테스트용 백도어 인증 + perf 프로필 테스트 헤더 인증 우회
 
 ### 선결제 (Charge)
+
 - 토스 결제 예약(10분 TTL) → 승인 → 포인트 적립 워크플로우
 - 매장별 충전 보너스 정책 CRUD (금액대 정확 매칭, 점주 소유권 검증)
 - 멱등성 기반 결제 승인 (동일 키 재요청 시 기존 거래 replay)
@@ -178,12 +187,14 @@ backend/
 - 적립 Lot 만료기간 1년 자동 부여
 
 ### 찜 (Favorite)
+
 - 매장 찜 토글 (소프트 딜리트 — `active` boolean + `unfavoritedAt`)
 - 내 찜 목록 페이징 조회 (`favoritedAt` 내림차순)
 - 특정 매장 찜 여부 단건 조회
 - 점주 본인 매장의 찜 개수 조회 (소유권 강제)
 
 ### 모임 (Group)
+
 - 모임 생성/검색/상세/수정/해체 + 12자리 UUID 초대 코드
 - 가입 신청형 플로우 (PENDING/ACCEPT/REJECT, 중복 신청 차단)
 - 초대 코드형 입장
@@ -194,6 +205,7 @@ backend/
 - 검색 결과 모임장 이름 마스킹
 
 ### 멱등성 (Idempotency)
+
 - `Idempotency-Key`(UUID) 헤더 강제 + 정규화 본문 SHA-256 해시 저장
 - 복합 유니크 스코프 `(actorType, actorId, path, keyUuid)` — MERCHANT/CUSTOMER/SYSTEM 구분
 - DONE 상태 응답 스냅샷 replay (200 OK), IN_PROGRESS는 202 + `Retry-After: 2s`
@@ -202,6 +214,7 @@ backend/
 - monolith와 qr-service **각자 독립 구현** (철학만 공유, 테이블 분리)
 
 ### 서비스 간 통신 (Internal)
+
 - qr-service ↔ monolith 전용 `/internal/*` + `X-Internal-Auth` 토큰 검증 (Nginx 이중 차단)
 - 자금 캡처/환불/복원 (멱등성 + 비관락 3초 타임아웃 → `PAYMENT_IN_PROGRESS`)
 - 내부 PIN 설정/검증, 고객 조회
@@ -211,6 +224,7 @@ backend/
 - 결제 존재 확인 API (qr-service UNCERTAIN 복구용)
 
 ### 메뉴 / 카테고리 (Menu / MenuCategory)
+
 - 매장 메뉴 CRUD (multipart 이미지 업로드 S3)
 - 카테고리별 + 전체 메뉴 조회 (고객용 `active=true` / 점주용 분리)
 - 소프트 딜리트 (`deletedAt`, 순서 계산은 삭제 포함)
@@ -220,6 +234,7 @@ backend/
 - 변경 시 qr-service 캐시 webhook 비동기 발행
 
 ### 알림 (Notification)
+
 - **3단계 전달 전략**: 활성 SSE → SSE push / 미접속+로그인 → FCM / 로그아웃 → DB 저장만
 - SSE 구독 (TTL 60분, ConcurrentHashMap 기반 Emitter, 재연결 시 캐시 이벤트 재전송)
 - FCM 토큰 등록/삭제 + 무효 토큰 자동 정리
@@ -230,12 +245,14 @@ backend/
 - Firebase 초기화 graceful degradation (파일 부재 시 warn만)
 
 ### OCR
+
 - 사업자등록증 OCR (Naver Clova Template OCR) — 사업자번호/개업일자 정규화, 필드 confidence 평균
 - 메뉴판 OCR (OpenAI GPT-4V, JSON Mode 강제) — 가격 0~200만원 검증, 동명 항목 최저가 dedup
 - 공통 파일 검증 (jpg/jpeg/png, 최대 10MB)
 - Clova `requestId`/`timestamp`/`templateIds` 자동 생성
 
 ### 결제 원장 (Payment)
+
 - 결제 게이트웨이 추상화 (`PaymentGateway` + `PaymentGatewayFactory`) — 현재 Toss 구현
 - 토스 REST 클라이언트 (confirm/cancel, Basic Auth, 5s/10s 타임아웃)
 - 거래 원장(Transaction) + 품목 스냅샷(TransactionItem) — 7종 `TransactionType` (CHARGE / USE / CANCEL_CHARGE / CANCEL_USE / TRANSFER_IN / TRANSFER_OUT / REFUND)
@@ -245,6 +262,7 @@ backend/
 - `findByIdWithLock` (PESSIMISTIC 5초)
 
 ### 매장 (Store)
+
 - 매장 CRUD + multipart 이미지 업로드
 - 공개 조회(ACTIVE만) / 점주 조회 분리, 검색·카테고리 필터
 - 중복 등록 방지 `(taxIdNumber, address)` 유니크
@@ -254,6 +272,7 @@ backend/
 - 변경 시 qr-service 캐시 webhook 비동기 발행
 
 ### 사용자 (User)
+
 - Customer / Owner 완전 분리 (테이블·컨트롤러·경로 prefix)
 - 고객 프로필 조회/수정 (이름·전화번호) + 이미지 업로드
 - 점주 프로필 조회 + 이미지 업로드 (수정 API 없음)
@@ -262,6 +281,7 @@ backend/
 - nullable 정책 차이 (Customer 필수 / Owner 선택)
 
 ### 지갑 (Wallet)
+
 - 개인/모임 지갑 분리 (`WalletType` INDIVIDUAL/GROUP, customer 1:1 / group 1:1)
 - 매장별 잔액(`WalletStoreBalance`) + Lot(FIFO 소진, 1년 만료)
 - 개인 → 모임 포인트 공유 + 모임 → 개인 회수 (멱등성 키 필수)
@@ -272,6 +292,7 @@ backend/
 - 불변식 강제 (Balance ≥ 0, `amountRemaining ≤ amountTotal`, `delta ≠ 0`)
 
 ### QR 결제 (qr-service 전담)
+
 - CPQR(Customer-Presented QR) — 고객이 QR 표시, 점주가 스캔
 - QR 토큰 발급/조회/취소 (TTL 10초, 스캔 즉시 삭제 → 세션 토큰 TTL 3분)
 - 결제 의도(`PaymentIntent`) 상태머신: `PENDING → APPROVED / DECLINED / CANCELED / EXPIRED / UNCERTAIN → ROLLED_BACK`
@@ -285,6 +306,7 @@ backend/
 - RestTemplate 용도별 분리 — read(3s/5s, 재시도 3) / write(2s/3s, 재시도 1 fail-fast) / recovery(5s/10s, 재시도 3)
 
 ### 캐시 (ACL · qr-service)
+
 - Anti-Corruption Layer — Store/Menu 로컬 캐시
 - **3-mode 전환 가능** (`CACHE_MODE=PUSH|PULL|NONE`)
   - `PUSH` (기본): 시작 시 전량 워밍 + monolith webhook으로 실시간 갱신
@@ -293,6 +315,7 @@ backend/
 - `CacheWebhookController` — `X-Internal-Auth` 검증 후 Redis 갱신
 
 ### 공통 인프라 (Global)
+
 - 표준 응답 `ApiResponse<T>` (success/status/message/data/timestamp)
 - 전역 예외 처리 `GlobalExceptionHandler` + `CustomException` + `ErrorCode` enum (HTTP 상태 + 한국어 메시지)
 - 외부 API 응답 래퍼 (`ExternalApiResponse`, `ExternalApiErrorMapper`)
@@ -487,10 +510,10 @@ qr-service → monolith 내부 호출은 **3가지 용도**로 나눠 각기 다
 
 | 분류 | 문서 | 설명 |
 |------|------|------|
-| **전체 가이드** | [CLAUDE.md](./CLAUDE.md) | 프로젝트 전반 구조·컨벤션·환경변수 |
+| **전체 가이드** | [[CLAUDE]] | 프로젝트 전반 구조·컨벤션·환경변수 |
 | **monolith 도메인별 상세** | `monolith/src/main/java/com/ssafy/keeping/domain/<name>/CLAUDE.md` | 15개 도메인 각자의 내부 구조 |
-| **공통 인프라** | [monolith/.../global/CLAUDE.md](./monolith/src/main/java/com/ssafy/keeping/global/CLAUDE.md) | ApiResponse, ErrorCode, S3, Firebase, Async Executor |
-| **qr-service** | [qr-service/CLAUDE.md](./qr-service/CLAUDE.md) | 별도 서비스 전체 구조 |
+| **공통 인프라** | [[CLAUDE|monolith/.../global/CLAUDE.md]] | ApiResponse, ErrorCode, S3, Firebase, Async Executor |
+| **qr-service** | [[CLAUDE|qr-service/CLAUDE.md]] | 별도 서비스 전체 구조 |
 | **아키텍처** | [docs/architecture/overview.md](./docs/architecture/overview.md) | 시스템 구성도, 컴포넌트, 저장소 레이아웃 |
 | | [docs/architecture/service-communication.md](./docs/architecture/service-communication.md) | ACL + /internal + 인증 |
 | | [docs/architecture/jwt-authentication.md](./docs/architecture/jwt-authentication.md) | JWT 검증 흐름 |
@@ -544,12 +567,12 @@ EC2 서버 2대(monolith t3.medium + qr-service t3.small)에 배포 후 **4가�
 
 | monolith (BG=100 부하 시) | qr-service (BG=100 부하 시) |
 |---|---|
-| ![monolith basic](result/06_grafana_bg100_combined/mono/스크린샷%202026-04-17%20064552.png) | ![qr basic](result/06_grafana_bg100_combined/qr/스크린샷%202026-04-17%20064635.png) |
+| ![[스크린샷%202026-04-17%20064552.png]] | ![[스크린샷%202026-04-17%20064635.png]] |
 | CPU 99.8%, Load 14.1 | CPU 53%, 여유 |
 
 | monolith HikariCP (Pending 29) | qr-service HikariCP (Pending 9) |
 |---|---|
-| ![mono hikari](result/06_grafana_bg100_combined/mono/스크린샷%202026-04-17%20064615.png) | ![qr hikari](result/06_grafana_bg100_combined/qr/스크린샷%202026-04-17%20064657.png) |
+| ![[스크린샷%202026-04-17%20064615.png]] | ![[스크린샷%202026-04-17%20064657.png]] |
 
 ### 7-2. 타임아웃 복구 시나리오 (UNCERTAIN → ROLLED_BACK)
 
@@ -564,7 +587,7 @@ EC2 서버 2대(monolith t3.medium + qr-service t3.small)에 배포 후 **4가�
 
 #### Zipkin 타임라인 — 타임아웃 결제 상세 (핵심 증거)
 
-![timeout detail](result/07_zipkin_traces/06_timeout_detail_both_services.png)
+![[06_timeout_detail_both_services.png]]
 
 **Services: 2 (monolith + qr-service), 17 Spans**
 - PIN 검증: 682ms (정상 완료)
@@ -573,7 +596,7 @@ EC2 서버 2대(monolith t3.medium + qr-service t3.small)에 배포 후 **4가�
 
 #### 복구 스케줄러 트레이스 (양쪽 서비스 span)
 
-![recovery detail](result/07_zipkin_traces/08_recovery_both_services_139spans.png)
+![[08_recovery_both_services_139spans.png]]
 
 **Services: 2, 139 Spans** — 복구 스케줄러가 monolith `/internal/payments/check`를 호출하여 결제 존재 여부 확인 후 ROLLED_BACK 처리. outcome: SUCCESS.
 
@@ -583,7 +606,7 @@ EC2 서버 2대(monolith t3.medium + qr-service t3.small)에 배포 후 **4가�
 
 #### traceId 로그 추적 — 양쪽 터미널 비교
 
-![traceid log](result/07_zipkin_traces/10_traceid_log_both_terminals.png)
+![[10_traceid_log_both_terminals.png]]
 
 **상단 (qr-service)**: `[qr-service, 69e15d0d..., f68236...]` — 자금 캡처 완료, OWNER/CUSTOMER 알림 전송
 **하단 (monolith)**: `[monolith, 69e15d0d..., 5306a6...]` — 자금 캡처 완료 (txId=14475), 알림 DB 저장

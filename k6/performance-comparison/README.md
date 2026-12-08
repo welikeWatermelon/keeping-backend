@@ -1,3 +1,10 @@
+---
+title: QR 결제 성능 비교 테스트
+tags: [k6]
+created: 2026-08-22
+updated: 2026-08-22
+---
+
 # QR 결제 성능 비교 테스트
 
 동일한 환경/동일한 부하에서 3가지 상황의 QR 결제 응답속도를 비교합니다.
@@ -74,6 +81,7 @@
 ### 상황1: 모놀리식
 
 **서버 설정 변경** — Nginx에서 QR 요청도 모놀리스로 라우팅:
+
 ```bash
 # EC2 Nginx 서버에서
 # nginx.conf: location /api/qr → proxy_pass http://monolith:8080;
@@ -83,6 +91,7 @@ docker exec nginx nginx -s reload
 ```
 
 **테스트 실행** — 터미널 2개를 동시에 열어서:
+
 ```bash
 # 터미널 1: 배경 부하 (모놀리스를 바쁘게 만듦)
 k6 run -e BASE_URL=http://<NGINX_IP> 01-background-load.js
@@ -94,6 +103,7 @@ k6 run -e BASE_URL=http://<NGINX_IP> 02-qr-payment-flow.js
 ### 상황2: MSA, 캐시 없음
 
 **서버 설정 변경**:
+
 ```bash
 # QR Service를 NONE 모드로 시작
 # docker-compose.qr.yml: CACHE_MODE=NONE
@@ -103,6 +113,7 @@ docker exec nginx nginx -s reload
 ```
 
 **테스트 실행** — 위와 동일 (터미널 2개):
+
 ```bash
 # 터미널 1: 배경 부하
 k6 run -e BASE_URL=http://<NGINX_IP> 01-background-load.js
@@ -114,6 +125,7 @@ k6 run -e BASE_URL=http://<NGINX_IP> 02-qr-payment-flow.js
 ### 상황3: MSA + 캐싱
 
 **서버 설정 변경**:
+
 ```bash
 # QR Service를 PUSH 모드로 변경
 # docker-compose.qr.yml: CACHE_MODE=PUSH
@@ -123,6 +135,7 @@ sleep 30
 ```
 
 **테스트 실행** — 위와 동일 (터미널 2개):
+
 ```bash
 # 터미널 1: 배경 부하
 k6 run -e BASE_URL=http://<NGINX_IP> 01-background-load.js
@@ -205,3 +218,8 @@ Prometheus가 `/actuator/prometheus` 엔드포인트에서 수집하는 메트�
 | 모놀리식 | 1000ms+ | 1500ms+ | Wallet 부하가 QR에 직접 영향 |
 | MSA (캐시 없음) | 500~1000ms | 800~1200ms | 서버 분리, 하지만 모놀리스 HTTP 호출 필요 |
 | MSA + 캐싱 | 100~300ms | 500~800ms | Store/Menu 캐싱으로 모놀리스 호출 SKIP |
+
+## 관련 문서
+
+- [[README]] — k6 개요와 성능 비교 테스트 가이드
+- [[local-msa-comparison]] — 성능 비교 프레임워크와 로컬 MSA 측정 결과

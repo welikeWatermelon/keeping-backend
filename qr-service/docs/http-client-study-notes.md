@@ -1,3 +1,10 @@
+---
+title: HTTP / 서버 개념 학습 노트 (계속 추가)
+tags: [qr-service]
+created: 2026-12-04
+updated: 2026-12-04
+---
+
 # HTTP / 서버 개념 학습 노트 (계속 추가)
 
 > 형이 학습하면서 쌓는 빈 페이지. 질문 나올 때마다 아래에 누적.
@@ -192,3 +199,7 @@ Spring AI는 HTTP 클라이언트가 **아니다.** 그 위에 있는 **프레�
 - 우리 작업 = **아웃바운드 줄 / 블로킹(RestTemplate)**.
 - 모델을 바꾸는 게 아니라(네티+WebClient로 안 감), **톰캣+RestTemplate 유지하면서 약점(커넥션 풀 없음)을 보강**하는 일.
 - 자세한 풀 설계·적용안은 → `resttemplate-connection-pool.md`.
+
+## 관련 문서
+
+- [[resttemplate-connection-pool]] — 커넥션풀 설계와 HTTP 클라이언트 학습

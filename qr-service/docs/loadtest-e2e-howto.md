@@ -1,3 +1,10 @@
+---
+title: 커넥션 풀 실환경 부하테스트 가이드 (E2E)
+tags: [qr-service]
+created: 2026-12-04
+updated: 2026-12-04
+---
+
 # 커넥션 풀 실환경 부하테스트 가이드 (E2E)
 
 > 목적: **진짜 qr-service**(실 Tomcat + 실 Redis 캐시 + 풀)를 띄우고, 高 TPS로 결제 경로를
@@ -21,7 +28,8 @@
 - **capture(write) → 캐시 불가 → 매 결제 monolith로 직행** ← 풀 효과가 드러나는 지점
 - 풀 ON/OFF = `rest-template-pool.enabled` 플래그 (ON=HttpClient5 풀, OFF=원래 SimpleClientHttpRequestFactory)
 
-> 참고: monolith를 WireMock으로 대체해도 **풀 측정에는 영향 없다**(상대가 누구든 아웃바운드 연결 재사용 여부는 동일). 중요한 건 qr-service 쪽의 실 Redis/DB이며, 둘 다 포함된다.
+> [!note]
+> monolith를 WireMock으로 대체해도 **풀 측정에는 영향 없다**(상대가 누구든 아웃바운드 연결 재사용 여부는 동일). 중요한 건 qr-service 쪽의 실 Redis/DB이며, 둘 다 포함된다.
 
 ---
 
@@ -37,6 +45,7 @@ cd C:\Projects\keeping\backend
 docker compose -f docker-compose.loadtest.yml up -d
 docker compose -f docker-compose.loadtest.yml ps   # mysql/redis/wiremock Up 확인
 ```
+
 WireMock 매핑 확인: 브라우저로 `http://localhost:18080/internal/stores/1` → store JSON 200 이면 OK.
 
 ## 2. qr-service 기동 (풀 ON 또는 OFF)
@@ -52,6 +61,7 @@ gradlew bootRun --args="--loadtest.backdoor.enabled=true --rest-template-pool.en
 :: ── 풀 OFF (원래 SimpleClientHttpRequestFactory) ──
 gradlew bootRun --args="--loadtest.backdoor.enabled=true --rest-template-pool.enabled=false --monolith.url=http://localhost:18080 --cache.warming.enabled=false --logging.level.com.ssafy.keeping.qr.acl=WARN"
 ```
+
 기동 후 확인: `http://localhost:8081/loadtest/pool/health` → `{"status":"ok"}`.
 
 ## 3. TIME_WAIT 모니터 (PowerShell, 별도 창)
@@ -111,6 +121,7 @@ k6 run -e TARGET=/loadtest/pool/payment  -e PEAK=3000 k6-pool.js
 - 만약 PEAK를 충분히 올려도(예: 3000+) 풀 OFF에서 TIME_WAIT가 안정적이고 에러도 없다면 → "우리 규모에선 풀 없어도 됐다"는 정직한 결론. (단 Windows는 ephemeral 포트 ~16k/TIME_WAIT 120s라 리눅스보다 먼저 터진다.)
 
 ### WireMock 응답 지연(50ms)이 드러내는 트레이드오프
+
 - 매핑(`internal-*.json`)에 `fixedDelayMilliseconds: 50`을 넣어 monolith 느림을 모사했다. 연결이 50ms 동안 점유된다.
 - **풀 ON**: 동시 in-flight가 maxPerRoute(read 50 / write 30)를 넘으면 "연결 빌리기 대기"가 생기고, connectionRequestTimeout(write 500ms)에 걸리면 fail-fast로 실패할 수 있다 → **풀이 작으면 여기서 throttle**(= 풀 사이징의 중요성).
 - **풀 OFF**: 무제한으로 연결을 열어 대기는 없지만 → TIME_WAIT·포트 고갈로 터진다.
@@ -122,3 +133,8 @@ k6 run -e TARGET=/loadtest/pool/payment  -e PEAK=3000 k6-pool.js
 - 측정 종료: `docker compose -f docker-compose.loadtest.yml down`, qr-service/k6/모니터 종료.
 - 백도어·풀토글은 모두 **플래그 기반**(`loadtest.backdoor.enabled`, `rest-template-pool.enabled`)이라 운영 기본값(백도어 OFF, 풀 ON)에는 영향 없음.
 - 이 테스트는 "풀의 연결 재사용/포트고갈 방지"를 실 컨텍스트에서 검증한다. 순수 격리 측정은 `loadtest-howto.md`(StubMonolith + PoolBenchmark) 참고.
+
+## 관련 문서
+
+- [[resttemplate-connection-pool]] — 커넥션풀 설계의 E2E 부하테스트 검증
+- [[loadtest-howto]] — 격리 테스트와 E2E 테스트의 보완 관계

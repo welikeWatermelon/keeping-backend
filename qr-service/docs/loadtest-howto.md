@@ -1,3 +1,10 @@
+---
+title: 커넥션 풀 효과 측정 가이드 (부하테스트)
+tags: [qr-service]
+created: 2026-12-04
+updated: 2026-12-04
+---
+
 # 커넥션 풀 효과 측정 가이드 (부하테스트)
 
 > 목적: 풀 OFF(연결 재사용 X) vs 풀 ON(재사용)을 같은 부하로 비교해
@@ -27,16 +34,19 @@
 cd C:\Projects\keeping\backend\qr-service
 gradlew loadStub -PappArgs="8080"
 ```
+
 `[StubMonolith] listening on http://localhost:8080` 뜨면 준비 완료.
 
 ### 터미널 2 — TIME_WAIT 모니터 (1초마다)
 
 cmd:
+
 ```
 for /l %i in (1,1,9999) do @( echo %time% TIME_WAIT=  & netstat -an ^| findstr ":8080" ^| find /c "TIME_WAIT" & timeout /t 1 >nul )
 ```
 
 또는 PowerShell(권장, 더 정확):
+
 ```
 while ($true) {
   $tw = (Get-NetTCPConnection -State TimeWait -RemotePort 8080 -ErrorAction SilentlyContinue).Count
@@ -55,6 +65,7 @@ gradlew loadBench -PappArgs="http://localhost:8080/internal/stores/1 nopool 200 
 :: (2) 풀 ON — 재사용
 gradlew loadBench -PappArgs="http://localhost:8080/internal/stores/1 pooled 200 30"
 ```
+
 인자: `[url] [pooled|nopool] [동시성] [지속초]`
 
 각 실행 동안 **터미널 2의 TIME_WAIT/ESTABLISHED 추이**를 보고, 끝나면 터미널 3의 **결과(throughput, err)** 를 기록.
@@ -74,11 +85,14 @@ gradlew loadBench -PappArgs="http://localhost:8080/internal/stores/1 pooled 200 
 > 리눅스보다 포트 고갈이 더 잘 재현된다. 동시성·지속시간을 올릴수록 nopool 쪽 신호가 커진다.
 
 ### 포트 고갈을 강하게 재현하려면
+
 - 동시성↑ (예: `400`), 지속시간↑ (예: `60`).
 - 그래도 부족하면 ephemeral 포트 범위를 임시로 좁힘(관리자 권한):
+
   ```
   netsh int ipv4 set dynamicport tcp start=60000 num=2000
   ```
+
   (원복: `netsh int ipv4 set dynamicport tcp start=49152 num=16384`)
 
 ---
@@ -103,3 +117,7 @@ gradlew loadBench -PappArgs="http://localhost:8080/internal/stores/1 pooled 200 
 - 측정이 끝나면 터미널 1(스텁), 터미널 2(모니터)는 Ctrl+C로 종료.
 - `gradlew loadStub`/`loadBench`는 `src/test`의 `loadtest` 패키지를 쓰며 **운영 코드/빌드에 영향 없음**(테스트 클래스패스).
 - 이 하니스는 풀의 "연결 재사용" 효과만 격리한다. 실제 결제 플로우의 종단 성능은 별도(qr-service+monolith+DB) 측정 영역.
+
+## 관련 문서
+
+- [[loadtest-e2e-howto]] — 격리 테스트와 E2E 테스트의 보완 관계

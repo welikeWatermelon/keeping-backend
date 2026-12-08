@@ -1,3 +1,10 @@
+---
+title: k6 부하테스트 시나리오
+tags: [k6]
+created: 2026-08-22
+updated: 2026-08-22
+---
+
 # k6 부하테스트 시나리오
 
 상황별로 3가지 시나리오 세트가 존재한다. 이름이 겹치는 파일이 있어 용도별로 디렉토리를 분리했다.
@@ -21,6 +28,7 @@ k6/
 | `prepayment_reserve_confirm_e2e.js` | 예약 → 승인 E2E |
 
 실행 예:
+
 ```bash
 k6 run -e BASE_URL=http://localhost:8080 k6/prepayment/prepayment.js
 ```
@@ -58,3 +66,8 @@ AWS 3-서버 환경(Nginx / Monolith / QR Service) 실측용. Circuit Breaker �
 - 기본 환경변수: `BASE_URL` (예: `http://localhost:80` 또는 EC2 퍼블릭 IP)
 - 부하테스트용 인증 우회: `LOADTEST_BACKDOOR_ENABLED=true` 로 서버를 띄우고 `X-Test-User-Id` / `X-Test-User-Role` 헤더 전송
 - 결과 저장: `--out json=results/xxx.json`
+
+## 관련 문서
+
+- [[README]] — k6 개요와 성능 비교 테스트 가이드
+- [[loadtest-results]] — k6 도구 개요와 실제 부하테스트 결과
