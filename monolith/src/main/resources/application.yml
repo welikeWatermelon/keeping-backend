@@ -14,7 +14,7 @@ spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
-      connection-init-sql: SET SESSION innodb_lock_wait_timeout = 3
+      connection-init-sql: SET SESSION innodb_lock_wait_timeout = 2
 
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:}

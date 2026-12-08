@@ -31,7 +31,7 @@ import com.ssafy.keeping.global.config.WalletLedgerProperties;
 import com.ssafy.keeping.global.exception.CustomException;
 import com.ssafy.keeping.global.exception.constants.ErrorCode;
 import com.ssafy.keeping.global.metrics.LedgerMetrics;
-import jakarta.persistence.LockTimeoutException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.Optional;
@@ -263,8 +263,8 @@ class InternalWalletServiceTest {
     }
 
     @Test
-    @DisplayName("R-7: 락 타임아웃 시 실패 응답 반환 (lot 복원 미실행)")
-    void returns_failed_on_lock_timeout() {
+    @DisplayName("R-7: 락 타임아웃 시 예외 전파 (컨트롤러에서 처리)")
+    void propagates_lock_timeout_exception() {
       RefundRequest request =
           RefundRequest.builder()
               .storeId(storeId)
@@ -277,12 +277,10 @@ class InternalWalletServiceTest {
       when(storeRepository.findById(storeId)).thenReturn(Optional.of(store));
       when(transactionRepository.findById(originalTxId)).thenReturn(Optional.of(originalTx));
       when(balanceRepository.lockByWalletIdAndStoreId(walletId, storeId))
-          .thenThrow(new LockTimeoutException());
+          .thenThrow(new PessimisticLockingFailureException("Lock wait timeout exceeded"));
 
-      RefundResponse response = sut.processRefund(walletId, request);
-
-      assertThat(response.isSuccess()).isFalse();
-      assertThat(response.getMessage()).contains("다른 결제가 진행 중");
+      assertThatThrownBy(() -> sut.processRefund(walletId, request))
+          .isInstanceOf(PessimisticLockingFailureException.class);
       verify(walletLedgerService, never()).restoreLotsByOriginalTx(any(), any(), any());
       verify(transactionRepository, never()).save(any(Transaction.class));
     }

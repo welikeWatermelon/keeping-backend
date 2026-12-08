@@ -36,8 +36,6 @@ import com.ssafy.keeping.global.config.WalletLedgerProperties;
 import com.ssafy.keeping.global.exception.CustomException;
 import com.ssafy.keeping.global.exception.constants.ErrorCode;
 import com.ssafy.keeping.global.metrics.LedgerMetrics;
-import jakarta.persistence.LockTimeoutException;
-import jakarta.persistence.PessimisticLockException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -202,14 +200,9 @@ public class InternalWalletService {
             .findByCustomerIdAndDeletedAtIsNull(customerId)
             .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
-    // 2. 잔액 조회 (행잠금 - 3초 타임아웃)
-    WalletStoreBalance balance;
-    try {
-      balance = balanceRepository.lockByWalletIdAndStoreId(walletId, storeId).orElse(null);
-    } catch (PessimisticLockException | LockTimeoutException e) {
-      log.warn("락 타임아웃: walletId={}, storeId={}, 다른 결제가 진행 중", walletId, storeId);
-      return FundsResponse.paymentInProgress();
-    }
+    // 2. 잔액 조회 (행잠금 — 락 타임아웃은 컨트롤러에서 처리)
+    WalletStoreBalance balance =
+        balanceRepository.lockByWalletIdAndStoreId(walletId, storeId).orElse(null);
 
     // 2-1. ★ lazy 만료 정산 — 잔액 검사 전에 실행하여 갭을 0으로 만든다 (설계안 §3-2)
     if (balance != null && walletLedgerProperties.getExpiry().isLazyEnabled()) {
@@ -432,23 +425,18 @@ public class InternalWalletService {
     }
 
     // 4. 잔액 복원 (행잠금)
-    WalletStoreBalance balance;
-    try {
-      balance =
-          balanceRepository
-              .lockByWalletIdAndStoreId(walletId, storeId)
-              .orElseGet(
-                  () ->
-                      balanceRepository.save(
-                          WalletStoreBalance.builder()
-                              .wallet(wallet)
-                              .store(store)
-                              .balance(0L)
-                              .build()));
-    } catch (PessimisticLockException | LockTimeoutException e) {
-      log.warn("환불 중 락 타임아웃: walletId={}, storeId={}", walletId, storeId);
-      return RefundResponse.failed("다른 결제가 진행 중입니다. 잠시 후 다시 시도해주세요.");
-    }
+    // 잔액 조회 (행잠금 — 락 타임아웃은 컨트롤러에서 처리)
+    WalletStoreBalance balance =
+        balanceRepository
+            .lockByWalletIdAndStoreId(walletId, storeId)
+            .orElseGet(
+                () ->
+                    balanceRepository.save(
+                        WalletStoreBalance.builder()
+                            .wallet(wallet)
+                            .store(store)
+                            .balance(0L)
+                            .build()));
 
     balance.addBalance(amount);
 

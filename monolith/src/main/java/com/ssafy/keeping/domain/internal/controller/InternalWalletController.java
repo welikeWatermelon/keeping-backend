@@ -11,6 +11,7 @@ import com.ssafy.keeping.domain.internal.service.InternalWalletService;
 import com.ssafy.keeping.global.constants.HttpHeaderConstants;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -49,14 +50,19 @@ public class InternalWalletController {
       @RequestBody FundsCaptureRequest request) {
     internalAuthValidator.validate(authToken);
 
-    IdempotentResult<FundsResponse> result =
-        internalWalletService.captureIdempotent(request, idempotencyKey);
+    try {
+      IdempotentResult<FundsResponse> result =
+          internalWalletService.captureIdempotent(request, idempotencyKey);
 
-    ResponseEntity.BodyBuilder builder = ResponseEntity.status(result.getHttpStatus());
-    if (result.getRetryAfterSeconds() != null) {
-      builder.header(HttpHeaders.RETRY_AFTER, result.getRetryAfterSeconds().toString());
+      ResponseEntity.BodyBuilder builder = ResponseEntity.status(result.getHttpStatus());
+      if (result.getRetryAfterSeconds() != null) {
+        builder.header(HttpHeaders.RETRY_AFTER, result.getRetryAfterSeconds().toString());
+      }
+      return builder.body(result.getBody());
+    } catch (PessimisticLockingFailureException e) {
+      log.warn("캡처 중 락 타임아웃: walletId={}, storeId={}", walletId, storeId);
+      return ResponseEntity.ok(FundsResponse.paymentInProgress());
     }
-    return builder.body(result.getBody());
   }
 
   /** 환불 처리 - 기존 결제에 대한 환불 Idempotency-Key 헤더를 통해 중복 환불 방지 */
@@ -69,13 +75,18 @@ public class InternalWalletController {
       @RequestBody RefundRequest request) {
     internalAuthValidator.validate(authToken);
 
-    IdempotentResult<RefundResponse> result =
-        internalWalletService.processRefundIdempotent(walletId, request, idempotencyKey);
+    try {
+      IdempotentResult<RefundResponse> result =
+          internalWalletService.processRefundIdempotent(walletId, request, idempotencyKey);
 
-    ResponseEntity.BodyBuilder builder = ResponseEntity.status(result.getHttpStatus());
-    if (result.getRetryAfterSeconds() != null) {
-      builder.header(HttpHeaders.RETRY_AFTER, result.getRetryAfterSeconds().toString());
+      ResponseEntity.BodyBuilder builder = ResponseEntity.status(result.getHttpStatus());
+      if (result.getRetryAfterSeconds() != null) {
+        builder.header(HttpHeaders.RETRY_AFTER, result.getRetryAfterSeconds().toString());
+      }
+      return builder.body(result.getBody());
+    } catch (PessimisticLockingFailureException e) {
+      log.warn("환불 중 락 타임아웃: walletId={}", walletId);
+      return ResponseEntity.ok(RefundResponse.failed("다른 결제가 진행 중입니다. 잠시 후 다시 시도해주세요."));
     }
-    return builder.body(result.getBody());
   }
 }
