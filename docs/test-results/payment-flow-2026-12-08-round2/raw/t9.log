@@ -1,0 +1,114 @@
+[T9-3] 3500원 결제
+[T9_qr] HTTP 201
+{
+    "success": true,
+    "status": 201,
+    "message": "QR \ud1a0\ud070\uc774 \uc0dd\uc131\ub418\uc5c8\uc2b5\ub2c8\ub2e4.",
+    "data": {
+        "tokenId": "b849f6d0-08f7-4a42-b6c7-7115deaae3ca",
+        "expiresAt": "2026-12-08T11:08:38.67189036",
+        "ttlSeconds": 60
+    },
+    "timestamp": "2026-12-08T11:07:38.673203079"
+}
+
+[T9_scan] HTTP 200
+{
+    "success": true,
+    "status": 200,
+    "message": "QR \uc2a4\uce94 \uc644\ub8cc. \uc138\uc158 \ud1a0\ud070\uc774 \ubc1c\uae09\ub418\uc5c8\uc2b5\ub2c8\ub2e4.",
+    "data": {
+        "sessionToken": "9329fc7d-9fc4-4d0c-b8e6-03def6e0f73c",
+        "walletId": 1,
+        "customerId": 1,
+        "bindStoreId": 1,
+        "expiresAt": "2026-12-08T11:10:38.758982686",
+        "ttlSeconds": 180
+    },
+    "timestamp": "2026-12-08T11:07:38.760815241"
+}
+
+[T9_init] HTTP 201
+{
+    "success": true,
+    "status": 201,
+    "message": "\uacb0\uc81c \uc694\uccad\uc774 \uc0dd\uc131\ub418\uc5c8\uc2b5\ub2c8\ub2e4.",
+    "data": {
+        "intentId": "1f1f2ac2-4afe-6593-bf6a-1f3b467c7026",
+        "storeId": 1,
+        "customerId": 1,
+        "amount": 3500,
+        "status": "PENDING",
+        "createdAt": "2026-12-08T11:07:38.899696633+09:00",
+        "expiresAt": "2026-12-08T11:10:38.899696633+09:00",
+        "approvedAt": null,
+        "declinedAt": null,
+        "canceledAt": null,
+        "completedAt": null,
+        "items": [
+            {
+                "menuId": 1,
+                "name": "\u00eb\u00a9\u201d\u00eb\u2030\u00b41",
+                "unitPrice": 3500,
+                "quantity": 1,
+                "lineTotal": 3500
+            }
+        ]
+    },
+    "timestamp": "2026-12-08T11:07:38.915124522"
+}
+
+[T9_approve] HTTP 200
+{
+    "success": true,
+    "status": 200,
+    "message": "\uacb0\uc81c\uac00 \uc2b9\uc778\ub418\uc5c8\uc2b5\ub2c8\ub2e4.",
+    "data": {
+        "intentId": "1f1f2ac2-4afe-6593-bf6a-1f3b467c7026",
+        "storeId": 1,
+        "customerId": 1,
+        "amount": 3500,
+        "status": "APPROVED",
+        "createdAt": "2026-12-08T11:07:38.9+09:00",
+        "expiresAt": "2026-12-08T11:10:38.9+09:00",
+        "approvedAt": "2026-12-08T11:07:39.169801257+09:00",
+        "declinedAt": null,
+        "canceledAt": null,
+        "completedAt": null,
+        "items": [
+            {
+                "menuId": 1,
+                "name": "\u00eb\u00a9\u201d\u00eb\u2030\u00b41",
+                "unitPrice": 3500,
+                "quantity": 1,
+                "lineTotal": 3500
+            }
+        ]
+    },
+    "timestamp": "2026-12-08T11:07:39.187627368"
+}
+
+[T9-4]
+bash: line 12: SQL: command not found
+[T9-4b]
+bash: line 13: SQL: command not found
+[T9-4c] balance=99969000
+[T9-4]
+[T9-4b]
+[T9-4c] balance=99969000
+[T9-4d]
+[T9-4]
+lot_id	amount_total	amount_remaining	acquired_at	lot_status
+100001	2000	0	2025-01-01 00:00:00.000000	ACTIVE
+100002	2000	500	2025-06-01 00:00:00.000000	ACTIVE
+1	100000000	99968500	2026-08-22 10:35:14.873873	ACTIVE
+[T9-4b]
+move_id	lot_id	delta	transaction_id	created_at
+199411	100002	-1500	299412	2026-12-08 11:07:39.153554
+199410	100001	-2000	299412	2026-12-08 11:07:39.149452
+199409	1	-3500	299409	2026-12-08 10:31:39.798838
+199408	1	-3500	299408	2026-12-08 10:31:32.104819
+[T9-4c] balance=99969000
+[T9-4d]
+lot_sum	balance
+99969000	99969000

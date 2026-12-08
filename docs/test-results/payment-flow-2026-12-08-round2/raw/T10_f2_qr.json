@@ -1,0 +1,1 @@
+{"success":true,"status":201,"message":"QR 토큰이 생성되었습니다.","data":{"tokenId":"49d17ad5-c9d7-43d1-bccc-f25c72d0b6aa","expiresAt":"2026-12-08T11:19:08.520913566","ttlSeconds":60},"timestamp":"2026-12-08T11:18:08.522908307"}

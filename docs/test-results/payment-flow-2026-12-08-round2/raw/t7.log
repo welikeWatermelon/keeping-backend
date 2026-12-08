@@ -1,0 +1,21 @@
+===== T7 (원래 설정, 3회 반복)
+[round 1] intent_id=36 A=200 결제가 승인되었습니다. | B=409 결제 요청 상태가 승인 가능 상태가 아닙니다. | balance 99927000 -> 99923500
+   db: status=APPROVED version=1
+phase=TX_A phase=PIN phase=TX_A phase=PIN phase=FUNDS phase=FUNDS phase=TX_B_APPROVED phase=TX_B_APPROVED phase=COMPLETE reason=OPTIMISTIC_LOCK_CONFLICT 
+[round 2] intent_id=37 A=200 결제가 승인되었습니다. | B=409 결제 요청 상태가 승인 가능 상태가 아닙니다. | balance 99923500 -> 99920000
+   db: status=APPROVED version=1
+phase=TX_A phase=TX_A phase=PIN phase=PIN phase=FUNDS phase=TX_B_APPROVED phase=FUNDS phase=TX_B_APPROVED phase=COMPLETE reason=OPTIMISTIC_LOCK_CONFLICT 
+[round 3] intent_id=38 A=409 결제 요청 상태가 승인 가능 상태가 아닙니다. | B=200 결제가 승인되었습니다. | balance 99920000 -> 99916500
+   db: status=APPROVED version=1
+phase=TX_A phase=TX_A phase=PIN phase=PIN phase=FUNDS phase=TX_B_APPROVED phase=FUNDS phase=TX_B_APPROVED phase=COMPLETE reason=OPTIMISTIC_LOCK_CONFLICT 
+[T7] monolith 캡처 재생 로그:
+3
+===== 원복 확인: 정상 결제 1건
+[FIN] qr=201 scan=200 init=201
+FIN approve HTTP 200 balance=99913000
+lot_sum	balance
+99913000	99913000
+status	COUNT(*)
+APPROVED	20
+EXPIRED	1
+ROLLED_BACK	18

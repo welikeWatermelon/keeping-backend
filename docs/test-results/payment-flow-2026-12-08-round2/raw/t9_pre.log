@@ -1,0 +1,17 @@
+===== T9
+[T9-1]
+lot_id	amount_total	amount_remaining	acquired_at	expired_at	lot_status	origin_charge_tx_id
+1	100000000	99968500	2026-08-22 10:35:14.873873	2027-08-22 10:35:14.873873	ACTIVE	1
+balance
+99968500
+[T9-2] INSERT
+transaction_id	transaction_unique_no	amount
+299410	TEST-T9-A	2000
+299411	TEST-T9-B	2000
+[T9-2b]
+lot_id	amount_total	amount_remaining	acquired_at	expired_at	lot_status	origin_charge_tx_id
+100001	2000	2000	2025-01-01 00:00:00.000000	2027-01-01 00:00:00.000000	ACTIVE	299410
+100002	2000	2000	2025-06-01 00:00:00.000000	2027-06-01 00:00:00.000000	ACTIVE	299411
+1	100000000	99968500	2026-08-22 10:35:14.873873	2027-08-22 10:35:14.873873	ACTIVE	1
+balance
+99972500

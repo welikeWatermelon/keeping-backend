@@ -1,0 +1,4 @@
+02:22:31.988 STATE=closed buf_failed=0 buf_successful=0 notperm=0
+02:22:40.862 STATE=open buf_failed=3 buf_successful=7 notperm=0
+02:23:20.981 STATE=half_open buf_failed=0 buf_successful=0 notperm=2
+02:23:34.645 STATE=open buf_failed=1 buf_successful=2 notperm=2

@@ -1,0 +1,9 @@
+[T5_a] HTTP 409
+{
+    "success": false,
+    "status": 409,
+    "message": "\uacb0\uc81c \uc694\uccad \uc0c1\ud0dc\uac00 \uc2b9\uc778 \uac00\ub2a5 \uc0c1\ud0dc\uac00 \uc544\ub2d9\ub2c8\ub2e4.",
+    "data": null,
+    "timestamp": "2026-12-08T10:31:39.887116135"
+}
+

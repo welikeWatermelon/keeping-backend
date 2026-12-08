@@ -1,0 +1,174 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.5)
+
+2026-12-08T11:10:06.359+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] c.ssafy.keeping.qr.QrServiceApplication  : Starting QrServiceApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 8 (/app/app.jar started by root in /app)
+2026-12-08T11:10:06.363+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] c.ssafy.keeping.qr.QrServiceApplication  : The following 1 profile is active: "docker"
+2026-12-08T11:10:08.780+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-08T11:10:08.781+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-08T11:10:09.050+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 255 ms. Found 4 JPA repository interfaces.
+2026-12-08T11:10:09.054+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-08T11:10:09.055+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-12-08T11:10:09.085+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 11 ms. Found 1 Redis repository interface.
+2026-12-08T11:10:12.499+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8081 (http)
+2026-12-08T11:10:13.061+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-08T11:10:13.064+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.44]
+2026-12-08T11:10:13.171+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-08T11:10:13.174+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 6726 ms
+2026-12-08T11:10:14.649+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-08T11:10:14.761+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.26.Final
+2026-12-08T11:10:14.829+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-08T11:10:15.383+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-08T11:10:15.440+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-08T11:10:15.749+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@352a8183
+2026-12-08T11:10:15.752+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-08T11:10:15.954+09:00  WARN [qr-service,,] 8 --- [qr-service] [           main] org.hibernate.orm.deprecation            : HHH90000025: MySQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-12-08T11:10:15.995+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 8.0.46
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-08T11:10:17.753+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-08T11:10:17.973+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-08T11:10:19.562+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] c.s.keeping.qr.config.CacheModeConfig    : ========================================
+2026-12-08T11:10:19.563+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] c.s.keeping.qr.config.CacheModeConfig    : 캐시 모드: WRITE_THROUGH
+2026-12-08T11:10:19.564+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] c.s.keeping.qr.config.CacheModeConfig    : ========================================
+2026-12-08T11:10:20.367+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-08T11:10:22.863+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] c.s.k.q.d.i.s.PaymentRecoveryService     : 서버 시작 - 복구 대상 플래그 설정 (다음 @Scheduled 주기에서 실행)
+2026-12-08T11:10:23.940+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] c.ssafy.keeping.qr.config.AsyncConfig    : [NOTIF_EXECUTOR] core=20 max=20 queue=64
+2026-12-08T11:10:24.521+09:00  WARN [qr-service,,] 8 --- [qr-service] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-08T11:10:25.386+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 4 endpoints beneath base path '/actuator'
+2026-12-08T11:10:25.516+09:00  WARN [qr-service,,] 8 --- [qr-service] [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: c1d1dd8d-0059-4792-85aa-468e7e2e561a
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-08T11:10:25.536+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-08T11:10:28.279+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path '/'
+2026-12-08T11:10:28.333+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] c.ssafy.keeping.qr.QrServiceApplication  : Started QrServiceApplication in 23.123 seconds (process running for 24.318)
+2026-12-08T11:10:28.366+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] .s.a.AnnotationAsyncExecutionInterceptor : More than one TaskExecutor bean found within the context, and none is named 'taskExecutor'. Mark one of them as primary or name it 'taskExecutor' (possibly as an alias) in order to use it for async processing: [notificationExecutor, taskScheduler]
+2026-12-08T11:10:28.368+09:00  INFO [qr-service,,] 8 --- [qr-service] [           main] c.ssafy.keeping.qr.config.AsyncConfig    : [INTENT_WAIT] enabled=false timeout=25000ms pollInterval=200ms
+2026-12-08T11:10:28.369+09:00  INFO [qr-service,,] 8 --- [qr-service] [cTaskExecutor-1] c.s.k.q.acl.warming.CacheWarmingService  : 캐시 워밍 시작...
+2026-12-08T11:10:28.369+09:00  INFO [qr-service,,] 8 --- [qr-service] [cTaskExecutor-1] c.s.k.q.acl.warming.CacheWarmingService  : Store 캐시 워밍 시작...
+2026-12-08T11:10:29.636+09:00  INFO [qr-service,,] 8 --- [qr-service] [cTaskExecutor-1] c.s.k.qr.acl.cache.StoreCacheRepository  : Store 캐시 일괄 저장 완료: count=100
+2026-12-08T11:10:29.637+09:00  INFO [qr-service,,] 8 --- [qr-service] [cTaskExecutor-1] c.s.k.q.acl.warming.CacheWarmingService  : Store 캐시 워밍 완료: 100 건
+2026-12-08T11:10:29.637+09:00  INFO [qr-service,,] 8 --- [qr-service] [cTaskExecutor-1] c.s.k.q.acl.warming.CacheWarmingService  : Menu 캐시 워밍 시작...
+2026-12-08T11:10:30.309+09:00  INFO [qr-service,,] 8 --- [qr-service] [cTaskExecutor-1] c.s.k.qr.acl.cache.MenuCacheRepository   : Menu 캐시 일괄 저장 완료: count=500
+2026-12-08T11:10:30.309+09:00  INFO [qr-service,,] 8 --- [qr-service] [cTaskExecutor-1] c.s.k.q.acl.warming.CacheWarmingService  : Menu 캐시 워밍 완료: 500 건
+2026-12-08T11:10:30.310+09:00  INFO [qr-service,,] 8 --- [qr-service] [cTaskExecutor-1] c.s.k.q.acl.warming.CacheWarmingService  : 캐시 워밍 완료
+2026-12-08T11:10:34.176+09:00  INFO [qr-service,,] 8 --- [qr-service] [nio-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-08T11:10:34.177+09:00  INFO [qr-service,,] 8 --- [qr-service] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-08T11:10:34.181+09:00  INFO [qr-service,,] 8 --- [qr-service] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 3 ms
+2026-12-08T11:11:14.388+09:00  INFO [qr-service,6b176742ef0a2a071fb26b64b5d5fed4,33b994eed8e3067b] 8 --- [qr-service] [nio-8081-exec-4] c.s.k.q.d.qr.service.QrTokenService      : QR 토큰 생성: tokenId=af5528ff-1032-40e9-9723-c858fe6ec753, walletId=1, ttl=60초
+2026-12-08T11:11:14.561+09:00  INFO [qr-service,6b176742401382b605c689bca163ce9a,80a7d3be6b8075de] 8 --- [qr-service] [nio-8081-exec-6] c.s.k.q.d.qr.service.QrTokenService      : QR 토큰 스캔 후 삭제(GETDEL): tokenId=af5528ff-1032-40e9-9723-c858fe6ec753
+2026-12-08T11:11:14.604+09:00  INFO [qr-service,6b176742401382b605c689bca163ce9a,80a7d3be6b8075de] 8 --- [qr-service] [nio-8081-exec-6] c.s.k.q.d.qr.service.QrTokenService      : 세션 토큰 발급: sessionToken=5d3cabc5-8b97-4b28-9e5b-fce9acfc8015, customerId=1, walletId=1, ttl=180초
+2026-12-08T11:11:15.440+09:00  INFO [qr-service,,] 8 --- [qr-service] [        notif-1] c.s.keeping.qr.acl.NotificationClient    : 알림 전송 완료: targetType=CUSTOMER, targetId=1, type=PAYMENT_REQUEST
+2026-12-08T11:11:15.443+09:00  INFO [qr-service,,] 8 --- [qr-service] [        notif-1] .s.k.q.d.i.s.PaymentNotificationListener : 결제 요청 알림 전송 완료 - 손님ID: 1, 결제 금액: 3500
+2026-12-08T11:11:15.492+09:00  INFO [qr-service,6b176743de954af1d85cf3e9153d21ef,d8e66816fa06ff12] 8 --- [qr-service] [nio-8081-exec-9] c.s.k.q.d.i.s.ApproveTransactionHelper   : [APPROVE_PHASE] phase=TX_A intentId=6 elapsedMs=49
+2026-12-08T11:11:15.528+09:00  INFO [qr-service,6b176743de954af1d85cf3e9153d21ef,d8e66816fa06ff12] 8 --- [qr-service] [nio-8081-exec-9] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_PHASE] phase=PIN intentId=6 elapsedMs=29 result=true
+2026-12-08T11:11:15.610+09:00 ERROR [qr-service,6b176743de954af1d85cf3e9153d21ef,d8e66816fa06ff12] 8 --- [qr-service] [nio-8081-exec-9] com.ssafy.keeping.qr.acl.WalletClient    : 자금 캡처 Fallback 호출: walletId=1, storeId=1, amount=3500, idempotencyKey=86eb840d-9b6e-3dd1-8eae-792564847b39, error=I/O error on POST request for "http://monolith:8080/internal/wallets/1/stores/1/capture": Read timed out
+2026-12-08T11:11:15.614+09:00 ERROR [qr-service,6b176743de954af1d85cf3e9153d21ef,d8e66816fa06ff12] 8 --- [qr-service] [nio-8081-exec-9] com.ssafy.keeping.qr.acl.WalletClient    : 자금 캡처 Fallback 호출: walletId=1, storeId=1, amount=3500, idempotencyKey=86eb840d-9b6e-3dd1-8eae-792564847b39, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:11:15.646+09:00  INFO [qr-service,6b176743de954af1d85cf3e9153d21ef,d8e66816fa06ff12] 8 --- [qr-service] [nio-8081-exec-9] c.s.k.q.d.i.service.IntentStatusUpdater  : Intent UNCERTAIN 상태로 변경 (별도 트랜잭션): intentId=6, reason=TIMEOUT
+2026-12-08T11:11:15.661+09:00  WARN [qr-service,6b176743de954af1d85cf3e9153d21ef,d8e66816fa06ff12] 8 --- [qr-service] [nio-8081-exec-9] c.s.k.q.d.intent.service.FundsService    : 자금 캡처 타임아웃/서킷 오픈 - UNCERTAIN 상태로 변경: intentId=6, reason=TIMEOUT
+2026-12-08T11:11:15.662+09:00  INFO [qr-service,6b176743de954af1d85cf3e9153d21ef,d8e66816fa06ff12] 8 --- [qr-service] [nio-8081-exec-9] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_PHASE] phase=FUNDS intentId=6 elapsedMs=134 uncertain=true sufficient=false
+2026-12-08T11:11:15.662+09:00  WARN [qr-service,6b176743de954af1d85cf3e9153d21ef,d8e66816fa06ff12] 8 --- [qr-service] [nio-8081-exec-9] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_ORPHAN] intentId=6 reason=FUNDS_UNCERTAIN
+2026-12-08T11:11:15.667+09:00 ERROR [qr-service,6b176743de954af1d85cf3e9153d21ef,d8e66816fa06ff12] 8 --- [qr-service] [nio-8081-exec-9] c.s.k.q.c.e.GlobalExceptionHandler       : CustomException: 서비스 응답 시간이 초과되었습니다.
+2026-12-08T11:11:18.333+09:00  INFO [qr-service,6b17674657223bbf2c5c5cf01613c07f,2c5c5cf01613c07f] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 복구 대상 1건 발견
+2026-12-08T11:11:18.368+09:00  INFO [qr-service,6b17674657223bbf2c5c5cf01613c07f,2c5c5cf01613c07f] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 시작: intentId=6, retryCount=1, idempotencyKey=86eb840d-9b6e-3dd1-8eae-792564847b39
+2026-12-08T11:11:18.408+09:00  INFO [qr-service,6b17674657223bbf2c5c5cf01613c07f,2c5c5cf01613c07f] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 캡처 완료 확인 - 환불 진행: intentId=6, txId=299413
+2026-12-08T11:11:18.487+09:00  INFO [qr-service,6b17674657223bbf2c5c5cf01613c07f,2c5c5cf01613c07f] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 환불 처리 완료 (복구): walletId=1, storeId=1, amount=3500, idempotencyKey=76d016ae-1d62-35e1-aa0c-3835a430178e
+2026-12-08T11:11:18.487+09:00  INFO [qr-service,6b17674657223bbf2c5c5cf01613c07f,2c5c5cf01613c07f] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 환불 완료: intentId=6, refundTxId=299414
+2026-12-08T11:11:18.495+09:00  INFO [qr-service,6b17674657223bbf2c5c5cf01613c07f,2c5c5cf01613c07f] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 복구 결과 저장 완료: intentId=6, fromStatus=ROLLED_BACK
+2026-12-08T11:11:47.775+09:00  INFO [qr-service,6b17676383927860ad3d9e98c1564e73,56cd925c62d64f90] 8 --- [qr-service] [nio-8081-exec-2] c.s.k.q.d.qr.service.QrTokenService      : QR 토큰 생성: tokenId=0bde7cce-8eb8-46f5-876f-e7e572311d33, walletId=1, ttl=60초
+2026-12-08T11:11:47.916+09:00  INFO [qr-service,6b1767635cd0c972e181794df36668f2,2e8cfef3ec6c3ab8] 8 --- [qr-service] [nio-8081-exec-3] c.s.k.q.d.qr.service.QrTokenService      : QR 토큰 스캔 후 삭제(GETDEL): tokenId=0bde7cce-8eb8-46f5-876f-e7e572311d33
+2026-12-08T11:11:47.929+09:00  INFO [qr-service,6b1767635cd0c972e181794df36668f2,2e8cfef3ec6c3ab8] 8 --- [qr-service] [nio-8081-exec-3] c.s.k.q.d.qr.service.QrTokenService      : 세션 토큰 발급: sessionToken=a20cb424-2a2d-4dff-b594-9045acb18eff, customerId=1, walletId=1, ttl=180초
+2026-12-08T11:11:48.177+09:00  INFO [qr-service,,] 8 --- [qr-service] [        notif-2] c.s.keeping.qr.acl.NotificationClient    : 알림 전송 완료: targetType=CUSTOMER, targetId=1, type=PAYMENT_REQUEST
+2026-12-08T11:11:48.178+09:00  INFO [qr-service,,] 8 --- [qr-service] [        notif-2] .s.k.q.d.i.s.PaymentNotificationListener : 결제 요청 알림 전송 완료 - 손님ID: 1, 결제 금액: 3500
+2026-12-08T11:11:49.195+09:00  INFO [qr-service,6b17676522b9641dfe8b73f5dc1c84a9,3ee75334011b404a] 8 --- [qr-service] [nio-8081-exec-6] c.s.k.q.d.i.s.ApproveTransactionHelper   : [APPROVE_PHASE] phase=TX_A intentId=7 elapsedMs=18
+2026-12-08T11:11:49.217+09:00  INFO [qr-service,6b17676522b9641dfe8b73f5dc1c84a9,3ee75334011b404a] 8 --- [qr-service] [nio-8081-exec-6] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_PHASE] phase=PIN intentId=7 elapsedMs=15 result=true
+2026-12-08T11:11:49.283+09:00 ERROR [qr-service,6b17676522b9641dfe8b73f5dc1c84a9,3ee75334011b404a] 8 --- [qr-service] [nio-8081-exec-6] com.ssafy.keeping.qr.acl.WalletClient    : 자금 캡처 Fallback 호출: walletId=1, storeId=1, amount=3500, idempotencyKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=I/O error on POST request for "http://monolith:8080/internal/wallets/1/stores/1/capture": Read timed out
+2026-12-08T11:11:49.284+09:00 ERROR [qr-service,6b17676522b9641dfe8b73f5dc1c84a9,3ee75334011b404a] 8 --- [qr-service] [nio-8081-exec-6] com.ssafy.keeping.qr.acl.WalletClient    : 자금 캡처 Fallback 호출: walletId=1, storeId=1, amount=3500, idempotencyKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:11:49.287+09:00  INFO [qr-service,6b17676522b9641dfe8b73f5dc1c84a9,3ee75334011b404a] 8 --- [qr-service] [nio-8081-exec-6] c.s.k.q.d.i.service.IntentStatusUpdater  : Intent UNCERTAIN 상태로 변경 (별도 트랜잭션): intentId=7, reason=TIMEOUT
+2026-12-08T11:11:49.316+09:00  WARN [qr-service,6b17676522b9641dfe8b73f5dc1c84a9,3ee75334011b404a] 8 --- [qr-service] [nio-8081-exec-6] c.s.k.q.d.intent.service.FundsService    : 자금 캡처 타임아웃/서킷 오픈 - UNCERTAIN 상태로 변경: intentId=7, reason=TIMEOUT
+2026-12-08T11:11:49.316+09:00  INFO [qr-service,6b17676522b9641dfe8b73f5dc1c84a9,3ee75334011b404a] 8 --- [qr-service] [nio-8081-exec-6] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_PHASE] phase=FUNDS intentId=7 elapsedMs=99 uncertain=true sufficient=false
+2026-12-08T11:11:49.317+09:00  WARN [qr-service,6b17676522b9641dfe8b73f5dc1c84a9,3ee75334011b404a] 8 --- [qr-service] [nio-8081-exec-6] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_ORPHAN] intentId=7 reason=FUNDS_UNCERTAIN
+2026-12-08T11:11:49.318+09:00 ERROR [qr-service,6b17676522b9641dfe8b73f5dc1c84a9,3ee75334011b404a] 8 --- [qr-service] [nio-8081-exec-6] c.s.k.q.c.e.GlobalExceptionHandler       : CustomException: 서비스 응답 시간이 초과되었습니다.
+2026-12-08T11:11:58.331+09:00  INFO [qr-service,6b17676e766bf7b3c36a79c14709cfef,c36a79c14709cfef] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 복구 대상 1건 발견
+2026-12-08T11:11:58.345+09:00  INFO [qr-service,6b17676e766bf7b3c36a79c14709cfef,c36a79c14709cfef] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 시작: intentId=7, retryCount=1, idempotencyKey=4118939d-8ebc-3a55-b590-2cd97122a063
+2026-12-08T11:12:03.356+09:00 ERROR [qr-service,6b17676e766bf7b3c36a79c14709cfef,c36a79c14709cfef] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=I/O error on POST request for "http://monolith:8080/internal/payments/preempt": Connect to http://monolith:8080 failed: Connect timed out
+2026-12-08T11:12:10.366+09:00 ERROR [qr-service,6b17676e766bf7b3c36a79c14709cfef,c36a79c14709cfef] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=I/O error on POST request for "http://monolith:8080/internal/payments/preempt": Connect to http://monolith:8080 failed: Connect timed out
+2026-12-08T11:12:17.379+09:00  WARN [qr-service,6b17676e766bf7b3c36a79c14709cfef,c36a79c14709cfef] 8 --- [qr-service] [   scheduling-1] c.s.k.q.c.CircuitBreakerAlertConfig      : 서킷브레이커 OPEN: walletClientRecovery
+2026-12-08T11:12:17.380+09:00  WARN [qr-service,6b17676e766bf7b3c36a79c14709cfef,c36a79c14709cfef] 8 --- [qr-service] [   scheduling-1] c.s.k.qr.common.alert.SlackAlertService  : Slack webhook URL이 설정되지 않아 알림을 건너뜁니다: ⚡ [CIRCUIT_BREAKER_OPEN] 서킷브레이커 오픈
+• 대상: walletClientRecovery
+• 발생 시각: 2026-12-08 11:12:17
+2026-12-08T11:12:17.380+09:00 ERROR [qr-service,6b17676e766bf7b3c36a79c14709cfef,c36a79c14709cfef] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=I/O error on POST request for "http://monolith:8080/internal/payments/preempt": Connect to http://monolith:8080 failed: Connect timed out
+2026-12-08T11:12:17.380+09:00 ERROR [qr-service,6b17676e766bf7b3c36a79c14709cfef,c36a79c14709cfef] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:12:17.380+09:00 ERROR [qr-service,6b17676e766bf7b3c36a79c14709cfef,c36a79c14709cfef] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 실패: intentId=7, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:12:17.388+09:00  INFO [qr-service,6b176781068e3414b7441268ea10b224,b7441268ea10b224] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 복구 대상 1건 발견
+2026-12-08T11:12:17.403+09:00  INFO [qr-service,6b176781068e3414b7441268ea10b224,b7441268ea10b224] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 시작: intentId=7, retryCount=2, idempotencyKey=4118939d-8ebc-3a55-b590-2cd97122a063
+2026-12-08T11:12:17.404+09:00 ERROR [qr-service,6b176781068e3414b7441268ea10b224,b7441268ea10b224] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=CircuitBreaker 'walletClientRecovery' is OPEN and does not permit further calls
+2026-12-08T11:12:19.405+09:00 ERROR [qr-service,6b176781068e3414b7441268ea10b224,b7441268ea10b224] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=CircuitBreaker 'walletClientRecovery' is OPEN and does not permit further calls
+2026-12-08T11:12:21.406+09:00 ERROR [qr-service,6b176781068e3414b7441268ea10b224,b7441268ea10b224] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=CircuitBreaker 'walletClientRecovery' is OPEN and does not permit further calls
+2026-12-08T11:12:21.406+09:00 ERROR [qr-service,6b176781068e3414b7441268ea10b224,b7441268ea10b224] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:12:21.406+09:00 ERROR [qr-service,6b176781068e3414b7441268ea10b224,b7441268ea10b224] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 실패: intentId=7, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:12:21.414+09:00  INFO [qr-service,6b1767855711b6581c4ce80de3bf27bf,1c4ce80de3bf27bf] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 복구 대상 1건 발견
+2026-12-08T11:12:21.427+09:00  INFO [qr-service,6b1767855711b6581c4ce80de3bf27bf,1c4ce80de3bf27bf] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 시작: intentId=7, retryCount=3, idempotencyKey=4118939d-8ebc-3a55-b590-2cd97122a063
+2026-12-08T11:12:21.428+09:00 ERROR [qr-service,6b1767855711b6581c4ce80de3bf27bf,1c4ce80de3bf27bf] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=CircuitBreaker 'walletClientRecovery' is OPEN and does not permit further calls
+2026-12-08T11:12:23.429+09:00 ERROR [qr-service,6b1767855711b6581c4ce80de3bf27bf,1c4ce80de3bf27bf] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=CircuitBreaker 'walletClientRecovery' is OPEN and does not permit further calls
+2026-12-08T11:12:25.430+09:00 ERROR [qr-service,6b1767855711b6581c4ce80de3bf27bf,1c4ce80de3bf27bf] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=CircuitBreaker 'walletClientRecovery' is OPEN and does not permit further calls
+2026-12-08T11:12:25.430+09:00 ERROR [qr-service,6b1767855711b6581c4ce80de3bf27bf,1c4ce80de3bf27bf] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:12:25.430+09:00 ERROR [qr-service,6b1767855711b6581c4ce80de3bf27bf,1c4ce80de3bf27bf] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 실패: intentId=7, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:12:28.331+09:00  INFO [qr-service,6b17678c3efc508044b0a352e3ac6d2f,44b0a352e3ac6d2f] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 복구 대상 1건 발견
+2026-12-08T11:12:28.355+09:00  INFO [qr-service,6b17678c3efc508044b0a352e3ac6d2f,44b0a352e3ac6d2f] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 시작: intentId=7, retryCount=4, idempotencyKey=4118939d-8ebc-3a55-b590-2cd97122a063
+2026-12-08T11:12:28.356+09:00 ERROR [qr-service,6b17678c3efc508044b0a352e3ac6d2f,44b0a352e3ac6d2f] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=CircuitBreaker 'walletClientRecovery' is OPEN and does not permit further calls
+2026-12-08T11:12:30.357+09:00 ERROR [qr-service,6b17678c3efc508044b0a352e3ac6d2f,44b0a352e3ac6d2f] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=CircuitBreaker 'walletClientRecovery' is OPEN and does not permit further calls
+2026-12-08T11:12:32.358+09:00 ERROR [qr-service,6b17678c3efc508044b0a352e3ac6d2f,44b0a352e3ac6d2f] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=CircuitBreaker 'walletClientRecovery' is OPEN and does not permit further calls
+2026-12-08T11:12:32.359+09:00 ERROR [qr-service,6b17678c3efc508044b0a352e3ac6d2f,44b0a352e3ac6d2f] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:12:32.361+09:00 ERROR [qr-service,6b17678c3efc508044b0a352e3ac6d2f,44b0a352e3ac6d2f] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 실패: intentId=7, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:12:38.332+09:00  INFO [qr-service,6b176796f4b9ac0588f8c542c3cdcc19,88f8c542c3cdcc19] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 복구 대상 1건 발견
+2026-12-08T11:12:38.355+09:00  WARN [qr-service,6b176796f4b9ac0588f8c542c3cdcc19,88f8c542c3cdcc19] 8 --- [qr-service] [   scheduling-1] c.s.k.qr.common.alert.SlackAlertService  : Slack webhook URL이 설정되지 않아 알림을 건너뜁니다: ⚠️ [RECOVERY_WARNING] 복구 재시도 5회 이상
+• intentId: 7
+• 현재 재시도 횟수: 5
+• 발생 시각: 2026-12-08 11:12:38
+2026-12-08T11:12:38.356+09:00  INFO [qr-service,6b176796f4b9ac0588f8c542c3cdcc19,88f8c542c3cdcc19] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 시작: intentId=7, retryCount=5, idempotencyKey=4118939d-8ebc-3a55-b590-2cd97122a063
+2026-12-08T11:12:38.361+09:00 ERROR [qr-service,6b176796f4b9ac0588f8c542c3cdcc19,88f8c542c3cdcc19] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=I/O error on POST request for "http://monolith:8080/internal/payments/preempt": Connect to http://monolith:8080 failed: Connection refused (connect failed)
+2026-12-08T11:12:40.364+09:00 ERROR [qr-service,6b176796f4b9ac0588f8c542c3cdcc19,88f8c542c3cdcc19] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=I/O error on POST request for "http://monolith:8080/internal/payments/preempt": Connect to http://monolith:8080 failed: Connection refused (connect failed)
+2026-12-08T11:12:42.370+09:00  WARN [qr-service,6b176796f4b9ac0588f8c542c3cdcc19,88f8c542c3cdcc19] 8 --- [qr-service] [   scheduling-1] c.s.k.q.c.CircuitBreakerAlertConfig      : 서킷브레이커 OPEN: walletClientRecovery
+2026-12-08T11:12:42.370+09:00  WARN [qr-service,6b176796f4b9ac0588f8c542c3cdcc19,88f8c542c3cdcc19] 8 --- [qr-service] [   scheduling-1] c.s.k.qr.common.alert.SlackAlertService  : Slack webhook URL이 설정되지 않아 알림을 건너뜁니다: ⚡ [CIRCUIT_BREAKER_OPEN] 서킷브레이커 오픈
+• 대상: walletClientRecovery
+• 발생 시각: 2026-12-08 11:12:42
+2026-12-08T11:12:42.374+09:00 ERROR [qr-service,6b176796f4b9ac0588f8c542c3cdcc19,88f8c542c3cdcc19] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=I/O error on POST request for "http://monolith:8080/internal/payments/preempt": Connect to http://monolith:8080 failed: Connection refused (connect failed)
+2026-12-08T11:12:42.374+09:00 ERROR [qr-service,6b176796f4b9ac0588f8c542c3cdcc19,88f8c542c3cdcc19] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:12:42.375+09:00 ERROR [qr-service,6b176796f4b9ac0588f8c542c3cdcc19,88f8c542c3cdcc19] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 실패: intentId=7, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:12:48.353+09:00  INFO [qr-service,6b1767a0f7fb9db26d5dfa65f0944ee3,6d5dfa65f0944ee3] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 복구 대상 1건 발견
+2026-12-08T11:12:48.385+09:00  WARN [qr-service,6b1767a0f7fb9db26d5dfa65f0944ee3,6d5dfa65f0944ee3] 8 --- [qr-service] [   scheduling-1] c.s.k.qr.common.alert.SlackAlertService  : Slack webhook URL이 설정되지 않아 알림을 건너뜁니다: ⚠️ [RECOVERY_WARNING] 복구 재시도 5회 이상
+• intentId: 7
+• 현재 재시도 횟수: 6
+• 발생 시각: 2026-12-08 11:12:48
+2026-12-08T11:12:48.386+09:00  INFO [qr-service,6b1767a0f7fb9db26d5dfa65f0944ee3,6d5dfa65f0944ee3] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 시작: intentId=7, retryCount=6, idempotencyKey=4118939d-8ebc-3a55-b590-2cd97122a063
+2026-12-08T11:12:48.386+09:00 ERROR [qr-service,6b1767a0f7fb9db26d5dfa65f0944ee3,6d5dfa65f0944ee3] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=CircuitBreaker 'walletClientRecovery' is OPEN and does not permit further calls
+2026-12-08T11:12:50.389+09:00 ERROR [qr-service,6b1767a0f7fb9db26d5dfa65f0944ee3,6d5dfa65f0944ee3] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=CircuitBreaker 'walletClientRecovery' is OPEN and does not permit further calls
+2026-12-08T11:12:52.393+09:00 ERROR [qr-service,6b1767a0f7fb9db26d5dfa65f0944ee3,6d5dfa65f0944ee3] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=CircuitBreaker 'walletClientRecovery' is OPEN and does not permit further calls
+2026-12-08T11:12:52.394+09:00 ERROR [qr-service,6b1767a0f7fb9db26d5dfa65f0944ee3,6d5dfa65f0944ee3] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:12:52.395+09:00 ERROR [qr-service,6b1767a0f7fb9db26d5dfa65f0944ee3,6d5dfa65f0944ee3] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 실패: intentId=7, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:12:58.332+09:00  INFO [qr-service,6b1767aa91d855e7bdfb359fffa7c081,bdfb359fffa7c081] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 복구 대상 1건 발견
+2026-12-08T11:12:58.345+09:00  WARN [qr-service,6b1767aa91d855e7bdfb359fffa7c081,bdfb359fffa7c081] 8 --- [qr-service] [   scheduling-1] c.s.k.qr.common.alert.SlackAlertService  : Slack webhook URL이 설정되지 않아 알림을 건너뜁니다: ⚠️ [RECOVERY_WARNING] 복구 재시도 5회 이상
+• intentId: 7
+• 현재 재시도 횟수: 7
+• 발생 시각: 2026-12-08 11:12:58
+2026-12-08T11:12:58.346+09:00  INFO [qr-service,6b1767aa91d855e7bdfb359fffa7c081,bdfb359fffa7c081] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 시작: intentId=7, retryCount=7, idempotencyKey=4118939d-8ebc-3a55-b590-2cd97122a063
+2026-12-08T11:12:58.677+09:00  INFO [qr-service,6b1767aa91d855e7bdfb359fffa7c081,bdfb359fffa7c081] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 캡처 완료 확인 - 환불 진행: intentId=7, txId=299415
+2026-12-08T11:12:58.954+09:00  INFO [qr-service,6b1767aa91d855e7bdfb359fffa7c081,bdfb359fffa7c081] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 환불 처리 완료 (복구): walletId=1, storeId=1, amount=3500, idempotencyKey=dcc68f05-c586-33f4-aa19-62b7e39ef9fc
+2026-12-08T11:12:58.954+09:00  INFO [qr-service,6b1767aa91d855e7bdfb359fffa7c081,bdfb359fffa7c081] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 환불 완료: intentId=7, refundTxId=299416
+2026-12-08T11:12:58.958+09:00  INFO [qr-service,6b1767aa91d855e7bdfb359fffa7c081,bdfb359fffa7c081] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 복구 결과 저장 완료: intentId=7, fromStatus=ROLLED_BACK
+2026-12-08T11:15:28.332+09:00  INFO [qr-service,6b1768400d2ea828338a106e9f6c6d06,338a106e9f6c6d06] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.service.IdempotencyService   : IN_PROGRESS 만료 레코드 2건 정리

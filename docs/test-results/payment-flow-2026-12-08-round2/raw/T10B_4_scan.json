@@ -1,0 +1,1 @@
+{"success":true,"status":200,"message":"QR 스캔 완료. 세션 토큰이 발급되었습니다.","data":{"sessionToken":"a5c402e9-efd8-44d5-9648-f7fcf5e081e8","walletId":1,"customerId":1,"bindStoreId":1,"expiresAt":"2026-12-08T11:25:35.592675283","ttlSeconds":180},"timestamp":"2026-12-08T11:22:35.598454034"}

@@ -1,0 +1,285 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.5)
+
+2026-12-08T02:22:10.543+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] c.ssafy.keeping.qr.QrServiceApplication  : Starting QrServiceApplication v0.0.1-SNAPSHOT using Java 21.0.13.1 with PID 7 (/app/app.jar started by root in /app)
+2026-12-08T02:22:10.548+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] c.ssafy.keeping.qr.QrServiceApplication  : The following 1 profile is active: "docker"
+2026-12-08T02:22:13.066+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-08T02:22:13.067+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-08T02:22:13.381+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 301 ms. Found 4 JPA repository interfaces.
+2026-12-08T02:22:13.384+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-08T02:22:13.384+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-12-08T02:22:13.404+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 8 ms. Found 1 Redis repository interface.
+2026-12-08T02:22:17.254+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8081 (http)
+2026-12-08T02:22:17.894+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-08T02:22:17.895+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.44]
+2026-12-08T02:22:18.028+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-08T02:22:18.030+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 7336 ms
+2026-12-08T02:22:19.607+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-08T02:22:19.727+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.26.Final
+2026-12-08T02:22:19.794+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-08T02:22:20.347+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-08T02:22:20.403+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-08T02:22:20.716+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@c2ddfeb
+2026-12-08T02:22:20.725+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-08T02:22:20.838+09:00  WARN [qr-service,,] 7 --- [qr-service] [           main] org.hibernate.orm.deprecation            : HHH90000025: MySQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-12-08T02:22:20.867+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 8.0.46
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-08T02:22:22.622+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-08T02:22:22.860+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-08T02:22:24.693+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] c.s.keeping.qr.config.CacheModeConfig    : ========================================
+2026-12-08T02:22:24.694+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] c.s.keeping.qr.config.CacheModeConfig    : 캐시 모드: WRITE_THROUGH
+2026-12-08T02:22:24.694+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] c.s.keeping.qr.config.CacheModeConfig    : ========================================
+2026-12-08T02:22:25.645+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-08T02:22:27.946+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] c.s.k.q.d.i.s.PaymentRecoveryService     : 서버 시작 - 복구 대상 플래그 설정 (다음 @Scheduled 주기에서 실행)
+2026-12-08T02:22:29.134+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] c.ssafy.keeping.qr.config.AsyncConfig    : [NOTIF_EXECUTOR] core=20 max=20 queue=64
+2026-12-08T02:22:29.742+09:00  WARN [qr-service,,] 7 --- [qr-service] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-08T02:22:30.662+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 4 endpoints beneath base path '/actuator'
+2026-12-08T02:22:30.782+09:00  WARN [qr-service,,] 7 --- [qr-service] [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 79b5a385-06ca-49cb-ad62-4af5cc644a34
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-08T02:22:30.801+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-08T02:22:33.363+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path '/'
+2026-12-08T02:22:33.403+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] c.ssafy.keeping.qr.QrServiceApplication  : Started QrServiceApplication in 24.086 seconds (process running for 25.318)
+2026-12-08T02:22:33.447+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] .s.a.AnnotationAsyncExecutionInterceptor : More than one TaskExecutor bean found within the context, and none is named 'taskExecutor'. Mark one of them as primary or name it 'taskExecutor' (possibly as an alias) in order to use it for async processing: [notificationExecutor, taskScheduler]
+2026-12-08T02:22:33.450+09:00  INFO [qr-service,,] 7 --- [qr-service] [           main] c.ssafy.keeping.qr.config.AsyncConfig    : [INTENT_WAIT] enabled=false timeout=25000ms pollInterval=200ms
+2026-12-08T02:22:33.450+09:00  INFO [qr-service,,] 7 --- [qr-service] [cTaskExecutor-1] c.s.k.q.acl.warming.CacheWarmingService  : 캐시 워밍 시작...
+2026-12-08T02:22:33.451+09:00  INFO [qr-service,,] 7 --- [qr-service] [cTaskExecutor-1] c.s.k.q.acl.warming.CacheWarmingService  : Store 캐시 워밍 시작...
+2026-12-08T02:22:34.848+09:00  INFO [qr-service,,] 7 --- [qr-service] [cTaskExecutor-1] c.s.k.qr.acl.cache.StoreCacheRepository  : Store 캐시 일괄 저장 완료: count=100
+2026-12-08T02:22:34.848+09:00  INFO [qr-service,,] 7 --- [qr-service] [cTaskExecutor-1] c.s.k.q.acl.warming.CacheWarmingService  : Store 캐시 워밍 완료: 100 건
+2026-12-08T02:22:34.848+09:00  INFO [qr-service,,] 7 --- [qr-service] [cTaskExecutor-1] c.s.k.q.acl.warming.CacheWarmingService  : Menu 캐시 워밍 시작...
+2026-12-08T02:22:35.530+09:00  INFO [qr-service,,] 7 --- [qr-service] [cTaskExecutor-1] c.s.k.qr.acl.cache.MenuCacheRepository   : Menu 캐시 일괄 저장 완료: count=500
+2026-12-08T02:22:35.531+09:00  INFO [qr-service,,] 7 --- [qr-service] [cTaskExecutor-1] c.s.k.q.acl.warming.CacheWarmingService  : Menu 캐시 워밍 완료: 500 건
+2026-12-08T02:22:35.531+09:00  INFO [qr-service,,] 7 --- [qr-service] [cTaskExecutor-1] c.s.k.q.acl.warming.CacheWarmingService  : 캐시 워밍 완료
+2026-12-08T02:22:38.229+09:00  INFO [qr-service,,] 7 --- [qr-service] [nio-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-08T02:22:38.229+09:00  INFO [qr-service,,] 7 --- [qr-service] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-08T02:22:38.232+09:00  INFO [qr-service,,] 7 --- [qr-service] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 3 ms
+2026-12-08T02:25:16.127+09:00  INFO [qr-service,6b16ebfcc188ed5ea41104abe255fe90,21d529522590aeed] 7 --- [qr-service] [nio-8081-exec-2] c.s.k.q.d.qr.service.QrTokenService      : QR 토큰 생성: tokenId=2b5fc66e-53be-44ea-aca3-c1a5f3c8337a, walletId=1, ttl=60초
+2026-12-08T02:25:16.301+09:00  INFO [qr-service,6b16ebfc18b30f23870063feb8ca3d39,d8aef0da11be98a6] 7 --- [qr-service] [nio-8081-exec-4] c.s.k.q.d.qr.service.QrTokenService      : QR 토큰 스캔 후 삭제(GETDEL): tokenId=2b5fc66e-53be-44ea-aca3-c1a5f3c8337a
+2026-12-08T02:25:16.349+09:00  INFO [qr-service,6b16ebfc18b30f23870063feb8ca3d39,d8aef0da11be98a6] 7 --- [qr-service] [nio-8081-exec-4] c.s.k.q.d.qr.service.QrTokenService      : 세션 토큰 발급: sessionToken=f01fd29b-f25c-4f54-8eb3-9d8c7be04078, customerId=1, walletId=1, ttl=180초
+2026-12-08T02:25:17.422+09:00  INFO [qr-service,,] 7 --- [qr-service] [        notif-1] c.s.keeping.qr.acl.NotificationClient    : 알림 전송 완료: targetType=CUSTOMER, targetId=1, type=PAYMENT_REQUEST
+2026-12-08T02:25:17.425+09:00  INFO [qr-service,,] 7 --- [qr-service] [        notif-1] .s.k.q.d.i.s.PaymentNotificationListener : 결제 요청 알림 전송 완료 - 손님ID: 1, 결제 금액: 3500
+2026-12-08T02:27:04.166+09:00  INFO [qr-service,6b16ec681df82a439a8be3193f633d5f,ce950eaa6bad49a4] 7 --- [qr-service] [nio-8081-exec-4] c.s.k.q.d.i.s.ApproveTransactionHelper   : [APPROVE_PHASE] phase=TX_A intentId=1 elapsedMs=39
+2026-12-08T02:27:04.354+09:00  INFO [qr-service,6b16ec681df82a439a8be3193f633d5f,ce950eaa6bad49a4] 7 --- [qr-service] [nio-8081-exec-4] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_PHASE] phase=PIN intentId=1 elapsedMs=180 result=true
+2026-12-08T02:27:04.676+09:00  INFO [qr-service,6b16ec681df82a439a8be3193f633d5f,ce950eaa6bad49a4] 7 --- [qr-service] [nio-8081-exec-4] com.ssafy.keeping.qr.acl.WalletClient    : 자금 캡처 완료: walletId=1, storeId=1, amount=3500, idempotencyKey=18815d11-ffba-3b5a-bc05-c842a11f3411
+2026-12-08T02:27:04.677+09:00  INFO [qr-service,6b16ec681df82a439a8be3193f633d5f,ce950eaa6bad49a4] 7 --- [qr-service] [nio-8081-exec-4] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_PHASE] phase=FUNDS intentId=1 elapsedMs=322 uncertain=false sufficient=true
+2026-12-08T02:27:04.709+09:00  INFO [qr-service,6b16ec681df82a439a8be3193f633d5f,ce950eaa6bad49a4] 7 --- [qr-service] [nio-8081-exec-4] c.s.k.q.d.i.s.ApproveTransactionHelper   : [APPROVE_PHASE] phase=TX_B_APPROVED intentId=1 elapsedMs=28
+2026-12-08T02:27:04.735+09:00  INFO [qr-service,6b16ec681df82a439a8be3193f633d5f,ce950eaa6bad49a4] 7 --- [qr-service] [nio-8081-exec-4] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_PHASE] phase=COMPLETE intentId=1 elapsedMs=626
+2026-12-08T02:27:04.823+09:00  INFO [qr-service,,] 7 --- [qr-service] [        notif-2] c.s.keeping.qr.acl.NotificationClient    : 알림 전송 완료: targetType=OWNER, targetId=1, type=PAYMENT_APPROVED
+2026-12-08T02:27:04.859+09:00  INFO [qr-service,,] 7 --- [qr-service] [        notif-2] c.s.keeping.qr.acl.NotificationClient    : 알림 전송 완료: targetType=CUSTOMER, targetId=1, type=PAYMENT_APPROVED
+2026-12-08T02:27:04.860+09:00  INFO [qr-service,,] 7 --- [qr-service] [        notif-2] .s.k.q.d.i.s.PaymentNotificationListener : 결제 승인 알림 전송 완료 - 손님ID: 1, 결제 금액: 3500
+2026-12-08T10:31:31.439+09:00  INFO [qr-service,6b175df32bf63b609e2ad18828961ca9,f08fdc1b7a2eed91] 7 --- [qr-service] [nio-8081-exec-8] c.s.k.q.d.qr.service.QrTokenService      : QR 토큰 생성: tokenId=51440d72-b940-412a-8b82-2345b61fd419, walletId=1, ttl=60초
+2026-12-08T10:31:31.534+09:00  INFO [qr-service,6b175df352a76ce53deb3678ac22a323,e089f6f2830a3eea] 7 --- [qr-service] [nio-8081-exec-3] c.s.k.q.d.qr.service.QrTokenService      : QR 토큰 스캔 후 삭제(GETDEL): tokenId=51440d72-b940-412a-8b82-2345b61fd419
+2026-12-08T10:31:31.538+09:00  INFO [qr-service,6b175df352a76ce53deb3678ac22a323,e089f6f2830a3eea] 7 --- [qr-service] [nio-8081-exec-3] c.s.k.q.d.qr.service.QrTokenService      : 세션 토큰 발급: sessionToken=6dbcf347-11ef-42e9-8690-51d0b9ad517a, customerId=1, walletId=1, ttl=180초
+2026-12-08T10:31:31.776+09:00  INFO [qr-service,,] 7 --- [qr-service] [        notif-3] c.s.keeping.qr.acl.NotificationClient    : 알림 전송 완료: targetType=CUSTOMER, targetId=1, type=PAYMENT_REQUEST
+2026-12-08T10:31:31.777+09:00  INFO [qr-service,,] 7 --- [qr-service] [        notif-3] .s.k.q.d.i.s.PaymentNotificationListener : 결제 요청 알림 전송 완료 - 손님ID: 1, 결제 금액: 3500
+2026-12-08T10:31:31.915+09:00  INFO [qr-service,6b175df3ce1893dc58e22caa39786d85,8ceccc85f653151d] 7 --- [qr-service] [nio-8081-exec-5] c.s.k.q.d.i.s.ApproveTransactionHelper   : [APPROVE_PHASE] phase=TX_A intentId=2 elapsedMs=16
+2026-12-08T10:31:31.958+09:00  INFO [qr-service,6b175df3ce1893dc58e22caa39786d85,8ceccc85f653151d] 7 --- [qr-service] [nio-8081-exec-5] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_PHASE] phase=PIN intentId=2 elapsedMs=36 result=true
+2026-12-08T10:31:32.130+09:00  INFO [qr-service,6b175df3ce1893dc58e22caa39786d85,8ceccc85f653151d] 7 --- [qr-service] [nio-8081-exec-5] com.ssafy.keeping.qr.acl.WalletClient    : 자금 캡처 완료: walletId=1, storeId=1, amount=3500, idempotencyKey=24c298ad-e555-3aac-8f38-9f9d78a3f6fd
+2026-12-08T10:31:32.133+09:00  INFO [qr-service,6b175df3ce1893dc58e22caa39786d85,8ceccc85f653151d] 7 --- [qr-service] [nio-8081-exec-5] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_PHASE] phase=FUNDS intentId=2 elapsedMs=169 uncertain=false sufficient=true
+2026-12-08T10:31:32.135+09:00  INFO [qr-service,6b175df3ce1893dc58e22caa39786d85,8ceccc85f653151d] 7 --- [qr-service] [nio-8081-exec-5] c.s.k.q.d.i.s.ApproveTransactionHelper   : [APPROVE_PHASE] phase=TX_B_APPROVED intentId=2 elapsedMs=1
+2026-12-08T10:31:32.152+09:00  INFO [qr-service,6b175df3ce1893dc58e22caa39786d85,8ceccc85f653151d] 7 --- [qr-service] [nio-8081-exec-5] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_PHASE] phase=COMPLETE intentId=2 elapsedMs=255
+2026-12-08T10:31:32.188+09:00  INFO [qr-service,,] 7 --- [qr-service] [        notif-4] c.s.keeping.qr.acl.NotificationClient    : 알림 전송 완료: targetType=OWNER, targetId=1, type=PAYMENT_APPROVED
+2026-12-08T10:31:32.221+09:00  INFO [qr-service,,] 7 --- [qr-service] [        notif-4] c.s.keeping.qr.acl.NotificationClient    : 알림 전송 완료: targetType=CUSTOMER, targetId=1, type=PAYMENT_APPROVED
+2026-12-08T10:31:32.222+09:00  INFO [qr-service,,] 7 --- [qr-service] [        notif-4] .s.k.q.d.i.s.PaymentNotificationListener : 결제 승인 알림 전송 완료 - 손님ID: 1, 결제 금액: 3500
+2026-12-08T10:31:32.707+09:00 ERROR [qr-service,6b175df4e536addacb4b4c8e9fa90257,2f82374b7817f982] 7 --- [qr-service] [nio-8081-exec-8] c.s.k.q.c.e.GlobalExceptionHandler       : CustomException: Idempotency-Key 충돌: 요청 내용이 처음과 다릅니다.
+2026-12-08T10:31:39.105+09:00  INFO [qr-service,6b175dfb1c6df2f4f9b8e493af976429,9ad8699168f49229] 7 --- [qr-service] [nio-8081-exec-3] c.s.k.q.d.qr.service.QrTokenService      : QR 토큰 생성: tokenId=24f57534-4768-4358-a889-3c5b36dc94bc, walletId=1, ttl=60초
+2026-12-08T10:31:39.190+09:00  INFO [qr-service,6b175dfb2112362d9e2125f7bc355d35,f024b29f976ed060] 7 --- [qr-service] [nio-8081-exec-6] c.s.k.q.d.qr.service.QrTokenService      : QR 토큰 스캔 후 삭제(GETDEL): tokenId=24f57534-4768-4358-a889-3c5b36dc94bc
+2026-12-08T10:31:39.192+09:00  INFO [qr-service,6b175dfb2112362d9e2125f7bc355d35,f024b29f976ed060] 7 --- [qr-service] [nio-8081-exec-6] c.s.k.q.d.qr.service.QrTokenService      : 세션 토큰 발급: sessionToken=e5c6b4d4-b187-4a0b-978c-ad87b1bcd539, customerId=1, walletId=1, ttl=180초
+2026-12-08T10:31:39.436+09:00  INFO [qr-service,,] 7 --- [qr-service] [        notif-5] c.s.keeping.qr.acl.NotificationClient    : 알림 전송 완료: targetType=CUSTOMER, targetId=1, type=PAYMENT_REQUEST
+2026-12-08T10:31:39.438+09:00  INFO [qr-service,,] 7 --- [qr-service] [        notif-5] .s.k.q.d.i.s.PaymentNotificationListener : 결제 요청 알림 전송 완료 - 손님ID: 1, 결제 금액: 3500
+2026-12-08T10:31:39.676+09:00  INFO [qr-service,6b175dfb3b1bc8bca538347ca160b661,6eb6cda40b63447f] 7 --- [qr-service] [io-8081-exec-10] c.s.k.q.d.i.s.ApproveTransactionHelper   : [APPROVE_PHASE] phase=TX_A intentId=3 elapsedMs=12
+2026-12-08T10:31:39.698+09:00  INFO [qr-service,6b175dfb68c33d189c6bd4d0c2301c65,8a1b158b07cdb3e1] 7 --- [qr-service] [nio-8081-exec-8] c.s.k.q.d.i.s.ApproveTransactionHelper   : [APPROVE_PHASE] phase=TX_A intentId=3 elapsedMs=24
+2026-12-08T10:31:39.719+09:00  INFO [qr-service,6b175dfb3b1bc8bca538347ca160b661,6eb6cda40b63447f] 7 --- [qr-service] [io-8081-exec-10] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_PHASE] phase=PIN intentId=3 elapsedMs=33 result=true
+2026-12-08T10:31:39.732+09:00  INFO [qr-service,6b175dfb68c33d189c6bd4d0c2301c65,8a1b158b07cdb3e1] 7 --- [qr-service] [nio-8081-exec-8] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_PHASE] phase=PIN intentId=3 elapsedMs=24 result=true
+2026-12-08T10:31:39.818+09:00  INFO [qr-service,6b175dfb3b1bc8bca538347ca160b661,6eb6cda40b63447f] 7 --- [qr-service] [io-8081-exec-10] com.ssafy.keeping.qr.acl.WalletClient    : 자금 캡처 완료: walletId=1, storeId=1, amount=3500, idempotencyKey=377e9e48-4f57-3781-8741-6d23232e1fe5
+2026-12-08T10:31:39.819+09:00  INFO [qr-service,6b175dfb3b1bc8bca538347ca160b661,6eb6cda40b63447f] 7 --- [qr-service] [io-8081-exec-10] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_PHASE] phase=FUNDS intentId=3 elapsedMs=100 uncertain=false sufficient=true
+2026-12-08T10:31:39.821+09:00  INFO [qr-service,6b175dfb3b1bc8bca538347ca160b661,6eb6cda40b63447f] 7 --- [qr-service] [io-8081-exec-10] c.s.k.q.d.i.s.ApproveTransactionHelper   : [APPROVE_PHASE] phase=TX_B_APPROVED intentId=3 elapsedMs=2
+2026-12-08T10:31:39.835+09:00  INFO [qr-service,6b175dfb68c33d189c6bd4d0c2301c65,8a1b158b07cdb3e1] 7 --- [qr-service] [nio-8081-exec-8] com.ssafy.keeping.qr.acl.WalletClient    : 자금 캡처 완료: walletId=1, storeId=1, amount=3500, idempotencyKey=377e9e48-4f57-3781-8741-6d23232e1fe5
+2026-12-08T10:31:39.835+09:00  INFO [qr-service,6b175dfb68c33d189c6bd4d0c2301c65,8a1b158b07cdb3e1] 7 --- [qr-service] [nio-8081-exec-8] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_PHASE] phase=FUNDS intentId=3 elapsedMs=102 uncertain=false sufficient=true
+2026-12-08T10:31:39.840+09:00  INFO [qr-service,6b175dfb68c33d189c6bd4d0c2301c65,8a1b158b07cdb3e1] 7 --- [qr-service] [nio-8081-exec-8] c.s.k.q.d.i.s.ApproveTransactionHelper   : [APPROVE_PHASE] phase=TX_B_APPROVED intentId=3 elapsedMs=4
+2026-12-08T10:31:39.844+09:00  INFO [qr-service,6b175dfb3b1bc8bca538347ca160b661,6eb6cda40b63447f] 7 --- [qr-service] [io-8081-exec-10] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_PHASE] phase=COMPLETE intentId=3 elapsedMs=181
+2026-12-08T10:31:39.881+09:00  INFO [qr-service,,] 7 --- [qr-service] [        notif-6] c.s.keeping.qr.acl.NotificationClient    : 알림 전송 완료: targetType=OWNER, targetId=1, type=PAYMENT_APPROVED
+2026-12-08T10:31:39.885+09:00  WARN [qr-service,6b175dfb68c33d189c6bd4d0c2301c65,8a1b158b07cdb3e1] 7 --- [qr-service] [nio-8081-exec-8] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_ORPHAN] intentId=3 reason=OPTIMISTIC_LOCK_CONFLICT
+2026-12-08T10:31:39.886+09:00 ERROR [qr-service,6b175dfb68c33d189c6bd4d0c2301c65,8a1b158b07cdb3e1] 7 --- [qr-service] [nio-8081-exec-8] c.s.k.q.c.e.GlobalExceptionHandler       : CustomException: 결제 요청 상태가 승인 가능 상태가 아닙니다.
+2026-12-08T10:31:39.921+09:00  INFO [qr-service,,] 7 --- [qr-service] [        notif-6] c.s.keeping.qr.acl.NotificationClient    : 알림 전송 완료: targetType=CUSTOMER, targetId=1, type=PAYMENT_APPROVED
+2026-12-08T10:31:39.921+09:00  INFO [qr-service,,] 7 --- [qr-service] [        notif-6] .s.k.q.d.i.s.PaymentNotificationListener : 결제 승인 알림 전송 완료 - 손님ID: 1, 결제 금액: 3500
+2026-12-08T10:31:40.501+09:00 ERROR [qr-service,6b175dfc6e5acc87ed60a0d64a7cb834,696c2548477819c2] 7 --- [qr-service] [nio-8081-exec-3] c.s.k.q.c.e.GlobalExceptionHandler       : Unexpected Exception: 
+
+org.springframework.web.servlet.resource.NoResourceFoundException: No static resource actuator/circuitbreakers.
+	at org.springframework.web.servlet.resource.ResourceHttpRequestHandler.handleRequest(ResourceHttpRequestHandler.java:585) ~[spring-webmvc-6.2.10.jar!/:6.2.10]
+	at org.springframework.web.servlet.mvc.HttpRequestHandlerAdapter.handle(HttpRequestHandlerAdapter.java:52) ~[spring-webmvc-6.2.10.jar!/:6.2.10]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1089) ~[spring-webmvc-6.2.10.jar!/:6.2.10]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:979) ~[spring-webmvc-6.2.10.jar!/:6.2.10]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1014) ~[spring-webmvc-6.2.10.jar!/:6.2.10]
+	at org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:903) ~[spring-webmvc-6.2.10.jar!/:6.2.10]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:564) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:885) ~[spring-webmvc-6.2.10.jar!/:6.2.10]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:658) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:195) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:51) ~[tomcat-embed-websocket-10.1.44.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:110) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$3(FilterChainProxy.java:231) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$FilterObservation$SimpleFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:479) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:340) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator.lambda$wrapSecured$0(ObservationFilterChainDecorator.java:82) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:128) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:101) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:240) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:227) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:137) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:125) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:119) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:240) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:227) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:137) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:131) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:85) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:240) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:227) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:137) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:100) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:240) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:227) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:137) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:179) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:240) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:227) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:137) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:240) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:227) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:137) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at com.ssafy.keeping.qr.security.JwtAuthenticationFilter.doFilterInternal(JwtAuthenticationFilter.java:38) ~[!/:0.0.1-SNAPSHOT]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:240) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:227) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:137) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at com.ssafy.keeping.qr.security.LoadTestAuthenticationFilter.doFilterInternal(LoadTestAuthenticationFilter.java:43) ~[!/:0.0.1-SNAPSHOT]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:240) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:227) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:137) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:107) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:93) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:240) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:227) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:137) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:240) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:227) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:137) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:240) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:227) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:137) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:240) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:227) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:137) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:240) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$0(ObservationFilterChainDecorator.java:323) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:224) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:137) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:233) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:191) ~[spring-security-web-6.5.3.jar!/:6.5.3]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.springframework.web.filter.ServletRequestPathFilter.doFilter(ServletRequestPathFilter.java:52) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebSecurityConfiguration.java:319) ~[spring-security-config-6.5.3.jar!/:6.5.3]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.springframework.web.servlet.handler.HandlerMappingIntrospector.lambda$createCacheFilter$4(HandlerMappingIntrospector.java:267) ~[spring-webmvc-6.2.10.jar!/:6.2.10]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.springframework.security.config.annotation.web.configuration.WebMvcSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebMvcSecurityConfiguration.java:240) ~[spring-security-config-6.5.3.jar!/:6.5.3]
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:362) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:278) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.springframework.web.filter.ServerHttpObservationFilter.doFilterInternal(ServerHttpObservationFilter.java:110) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-6.2.10.jar!/:6.2.10]
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:164) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:140) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:167) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:90) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:483) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:116) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:93) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:74) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:344) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:398) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:903) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1769) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1189) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:658) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63) ~[tomcat-embed-core-10.1.44.jar!/:na]
+	at java.base/java.lang.Thread.run(Unknown Source) ~[na:na]
+
+2026-12-08T10:31:52.923+09:00  INFO [qr-service,6b175e0800ec7f5625a751cdedb4dbe5,ec01b88e5a1e1c9a] 7 --- [qr-service] [nio-8081-exec-6] c.s.k.q.d.qr.service.QrTokenService      : QR 토큰 생성: tokenId=6a029197-3caf-4b87-a3ed-df2f2ab80265, walletId=1, ttl=60초
+2026-12-08T10:31:53.017+09:00  INFO [qr-service,6b175e091a42076192ce9f1e31741107,ac7cad83c4c5a286] 7 --- [qr-service] [nio-8081-exec-7] c.s.k.q.d.qr.service.QrTokenService      : QR 토큰 스캔 후 삭제(GETDEL): tokenId=6a029197-3caf-4b87-a3ed-df2f2ab80265
+2026-12-08T10:31:53.019+09:00  INFO [qr-service,6b175e091a42076192ce9f1e31741107,ac7cad83c4c5a286] 7 --- [qr-service] [nio-8081-exec-7] c.s.k.q.d.qr.service.QrTokenService      : 세션 토큰 발급: sessionToken=725e5144-3c78-4567-9c6d-915aa950c7b0, customerId=1, walletId=1, ttl=180초
+2026-12-08T10:31:53.194+09:00  INFO [qr-service,,] 7 --- [qr-service] [        notif-7] c.s.keeping.qr.acl.NotificationClient    : 알림 전송 완료: targetType=CUSTOMER, targetId=1, type=PAYMENT_REQUEST
+2026-12-08T10:31:53.195+09:00  INFO [qr-service,,] 7 --- [qr-service] [        notif-7] .s.k.q.d.i.s.PaymentNotificationListener : 결제 요청 알림 전송 완료 - 손님ID: 1, 결제 금액: 3500
+2026-12-08T10:32:33.408+09:00  INFO [qr-service,6b175e3170493bab7732db646042fb94,7732db646042fb94] 7 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.service.IdempotencyService   : IN_PROGRESS 만료 레코드 1건 정리
+2026-12-08T10:35:03.325+09:00  INFO [qr-service,6b175ec7d4ac7cabb26a9529241d77ca,f538aeb38546316a] 7 --- [qr-service] [nio-8081-exec-6] c.s.k.q.d.i.s.ApproveTransactionHelper   : [APPROVE_PHASE] phase=TX_A_EXPIRED intentId=4
+2026-12-08T10:35:03.330+09:00  WARN [qr-service,6b175ec7d4ac7cabb26a9529241d77ca,f538aeb38546316a] 7 --- [qr-service] [nio-8081-exec-6] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_PHASE] phase=EXPIRED intentId=4 expiresAt=2026-12-08T10:34:53.140
+2026-12-08T10:35:03.333+09:00  INFO [qr-service,6b175ec7d4ac7cabb26a9529241d77ca,f538aeb38546316a] 7 --- [qr-service] [nio-8081-exec-6] c.s.k.q.d.i.s.ApproveTransactionHelper   : [APPROVE_PHASE] phase=TX_B_EXPIRED intentId=4 elapsedMs=1
+2026-12-08T10:35:03.343+09:00 ERROR [qr-service,6b175ec7d4ac7cabb26a9529241d77ca,f538aeb38546316a] 7 --- [qr-service] [nio-8081-exec-6] c.s.k.q.c.e.GlobalExceptionHandler       : CustomException: 결제 요청의 승인 가능 시간이 만료되었습니다.
+2026-12-08T10:37:33.405+09:00  INFO [qr-service,6b175f5ddad5e00c76e6f851b3c9be83,76e6f851b3c9be83] 7 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.service.IdempotencyService   : IN_PROGRESS 만료 레코드 1건 정리
+2026-12-08T11:07:38.672+09:00  INFO [qr-service,6b17666ae0b07b3e865e12befc382b21,1973588d8b741bea] 7 --- [qr-service] [nio-8081-exec-5] c.s.k.q.d.qr.service.QrTokenService      : QR 토큰 생성: tokenId=b849f6d0-08f7-4a42-b6c7-7115deaae3ca, walletId=1, ttl=60초
+2026-12-08T11:07:38.758+09:00  INFO [qr-service,6b17666a34f1ea3843d9831bbcf4b5cc,8571d9f650aaeac2] 7 --- [qr-service] [nio-8081-exec-9] c.s.k.q.d.qr.service.QrTokenService      : QR 토큰 스캔 후 삭제(GETDEL): tokenId=b849f6d0-08f7-4a42-b6c7-7115deaae3ca
+2026-12-08T11:07:38.760+09:00  INFO [qr-service,6b17666a34f1ea3843d9831bbcf4b5cc,8571d9f650aaeac2] 7 --- [qr-service] [nio-8081-exec-9] c.s.k.q.d.qr.service.QrTokenService      : 세션 토큰 발급: sessionToken=9329fc7d-9fc4-4d0c-b8e6-03def6e0f73c, customerId=1, walletId=1, ttl=180초
+2026-12-08T11:07:38.945+09:00  INFO [qr-service,,] 7 --- [qr-service] [        notif-8] c.s.keeping.qr.acl.NotificationClient    : 알림 전송 완료: targetType=CUSTOMER, targetId=1, type=PAYMENT_REQUEST
+2026-12-08T11:07:38.946+09:00  INFO [qr-service,,] 7 --- [qr-service] [        notif-8] .s.k.q.d.i.s.PaymentNotificationListener : 결제 요청 알림 전송 완료 - 손님ID: 1, 결제 금액: 3500
+2026-12-08T11:07:39.055+09:00  INFO [qr-service,6b17666b609b34f19cbf90ba176ec1c5,66c4ffb611508f66] 7 --- [qr-service] [nio-8081-exec-2] c.s.k.q.d.i.s.ApproveTransactionHelper   : [APPROVE_PHASE] phase=TX_A intentId=5 elapsedMs=15
+2026-12-08T11:07:39.086+09:00  INFO [qr-service,6b17666b609b34f19cbf90ba176ec1c5,66c4ffb611508f66] 7 --- [qr-service] [nio-8081-exec-2] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_PHASE] phase=PIN intentId=5 elapsedMs=26 result=true
+2026-12-08T11:07:39.167+09:00  INFO [qr-service,6b17666b609b34f19cbf90ba176ec1c5,66c4ffb611508f66] 7 --- [qr-service] [nio-8081-exec-2] com.ssafy.keeping.qr.acl.WalletClient    : 자금 캡처 완료: walletId=1, storeId=1, amount=3500, idempotencyKey=ca1df2aa-e587-3ed9-afdf-b2bd871a8398
+2026-12-08T11:07:39.168+09:00  INFO [qr-service,6b17666b609b34f19cbf90ba176ec1c5,66c4ffb611508f66] 7 --- [qr-service] [nio-8081-exec-2] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_PHASE] phase=FUNDS intentId=5 elapsedMs=82 uncertain=false sufficient=true
+2026-12-08T11:07:39.173+09:00  INFO [qr-service,6b17666b609b34f19cbf90ba176ec1c5,66c4ffb611508f66] 7 --- [qr-service] [nio-8081-exec-2] c.s.k.q.d.i.s.ApproveTransactionHelper   : [APPROVE_PHASE] phase=TX_B_APPROVED intentId=5 elapsedMs=4
+2026-12-08T11:07:39.186+09:00  INFO [qr-service,6b17666b609b34f19cbf90ba176ec1c5,66c4ffb611508f66] 7 --- [qr-service] [nio-8081-exec-2] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_PHASE] phase=COMPLETE intentId=5 elapsedMs=146
+2026-12-08T11:07:39.233+09:00  INFO [qr-service,,] 7 --- [qr-service] [        notif-9] c.s.keeping.qr.acl.NotificationClient    : 알림 전송 완료: targetType=OWNER, targetId=1, type=PAYMENT_APPROVED
+2026-12-08T11:07:39.264+09:00  INFO [qr-service,,] 7 --- [qr-service] [        notif-9] c.s.keeping.qr.acl.NotificationClient    : 알림 전송 완료: targetType=CUSTOMER, targetId=1, type=PAYMENT_APPROVED
+2026-12-08T11:07:39.265+09:00  INFO [qr-service,,] 7 --- [qr-service] [        notif-9] .s.k.q.d.i.s.PaymentNotificationListener : 결제 승인 알림 전송 완료 - 손님ID: 1, 결제 금액: 3500

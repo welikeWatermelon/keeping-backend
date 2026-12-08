@@ -1,0 +1,4 @@
+services:
+  qr-service:
+    environment:
+      - REST_TEMPLATE_WRITE_READ_TIMEOUT=50

@@ -1,0 +1,106 @@
+===== T5
+[T5_qr] HTTP 201
+{
+    "success": true,
+    "status": 201,
+    "message": "QR \ud1a0\ud070\uc774 \uc0dd\uc131\ub418\uc5c8\uc2b5\ub2c8\ub2e4.",
+    "data": {
+        "tokenId": "24f57534-4768-4358-a889-3c5b36dc94bc",
+        "expiresAt": "2026-12-08T10:32:39.103480934",
+        "ttlSeconds": 60
+    },
+    "timestamp": "2026-12-08T10:31:39.10543292"
+}
+
+[T5_scan] HTTP 200
+{
+    "success": true,
+    "status": 200,
+    "message": "QR \uc2a4\uce94 \uc644\ub8cc. \uc138\uc158 \ud1a0\ud070\uc774 \ubc1c\uae09\ub418\uc5c8\uc2b5\ub2c8\ub2e4.",
+    "data": {
+        "sessionToken": "e5c6b4d4-b187-4a0b-978c-ad87b1bcd539",
+        "walletId": 1,
+        "customerId": 1,
+        "bindStoreId": 1,
+        "expiresAt": "2026-12-08T10:34:39.190403523",
+        "ttlSeconds": 180
+    },
+    "timestamp": "2026-12-08T10:31:39.19312552"
+}
+
+[T5_init] HTTP 201
+{
+    "success": true,
+    "status": 201,
+    "message": "\uacb0\uc81c \uc694\uccad\uc774 \uc0dd\uc131\ub418\uc5c8\uc2b5\ub2c8\ub2e4.",
+    "data": {
+        "intentId": "1f1f2a71-d7f2-6ce1-bf6a-1f3b467c7026",
+        "storeId": 1,
+        "customerId": 1,
+        "amount": 3500,
+        "status": "PENDING",
+        "createdAt": "2026-12-08T10:31:39.352261615+09:00",
+        "expiresAt": "2026-12-08T10:34:39.352261615+09:00",
+        "approvedAt": null,
+        "declinedAt": null,
+        "canceledAt": null,
+        "completedAt": null,
+        "items": [
+            {
+                "menuId": 1,
+                "name": "\u00eb\u00a9\u201d\u00eb\u2030\u00b41",
+                "unitPrice": 3500,
+                "quantity": 1,
+                "lineTotal": 3500
+            }
+        ]
+    },
+    "timestamp": "2026-12-08T10:31:39.36954847"
+}
+
+[T5] intent=1f1f2a71-d7f2-6ce1-bf6a-1f3b467c7026
+[T5-PRE] balance=99972000
+[T5_a] HTTP 409
+{
+    "success": false,
+    "status": 409,
+    "message": "\uacb0\uc81c \uc694\uccad \uc0c1\ud0dc\uac00 \uc2b9\uc778 \uac00\ub2a5 \uc0c1\ud0dc\uac00 \uc544\ub2d9\ub2c8\ub2e4.",
+    "data": null,
+    "timestamp": "2026-12-08T10:31:39.887116135"
+}
+
+[T5_b] HTTP 200
+{
+    "success": true,
+    "status": 200,
+    "message": "\uacb0\uc81c\uac00 \uc2b9\uc778\ub418\uc5c8\uc2b5\ub2c8\ub2e4.",
+    "data": {
+        "intentId": "1f1f2a71-d7f2-6ce1-bf6a-1f3b467c7026",
+        "storeId": 1,
+        "customerId": 1,
+        "amount": 3500,
+        "status": "APPROVED",
+        "createdAt": "2026-12-08T10:31:39.352+09:00",
+        "expiresAt": "2026-12-08T10:34:39.352+09:00",
+        "approvedAt": "2026-12-08T10:31:39.820422809+09:00",
+        "declinedAt": null,
+        "canceledAt": null,
+        "completedAt": null,
+        "items": [
+            {
+                "menuId": 1,
+                "name": "\u00eb\u00a9\u201d\u00eb\u2030\u00b41",
+                "unitPrice": 3500,
+                "quantity": 1,
+                "lineTotal": 3500
+            }
+        ]
+    },
+    "timestamp": "2026-12-08T10:31:39.84670033"
+}
+
+[T5-POST] balance=99968500
+move_id	created_at	delta	lot_id	transaction_id
+199409	2026-12-08 10:31:39.798838	-3500	1	299409
+199408	2026-12-08 10:31:32.104819	-3500	1	299408
+199407	2026-12-08 02:27:04.605776	-3500	1	299407

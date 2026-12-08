@@ -1,0 +1,35 @@
+===== T10-B (50ms 타임아웃, 계획서 방식)
+[PRE] balance=99958500 CB=closed buf_failed=0 buf_successful=0 notperm=0
+02:22:33 T10B_1 HTTP 200 498ms 결제가 승인되었습니다. | CB=closed buf_failed=0 buf_successful=1 notperm=0
+02:22:34 T10B_2 HTTP 200 461ms 결제가 승인되었습니다. | CB=closed buf_failed=0 buf_successful=2 notperm=0
+02:22:35 T10B_3 HTTP 200 350ms 결제가 승인되었습니다. | CB=closed buf_failed=0 buf_successful=3 notperm=0
+02:22:36 T10B_4 HTTP 504 261ms 서비스 응답 시간이 초과되었습니다. | CB=closed buf_failed=1 buf_successful=3 notperm=0
+02:22:37 T10B_5 HTTP 200 455ms 결제가 승인되었습니다. | CB=closed buf_failed=1 buf_successful=4 notperm=0
+02:22:37 T10B_6 HTTP 504 217ms 서비스 응답 시간이 초과되었습니다. | CB=closed buf_failed=2 buf_successful=4 notperm=0
+02:22:38 T10B_7 HTTP 200 240ms 결제가 승인되었습니다. | CB=closed buf_failed=2 buf_successful=5 notperm=0
+02:22:39 T10B_8 HTTP 200 238ms 결제가 승인되었습니다. | CB=closed buf_failed=2 buf_successful=6 notperm=0
+02:22:40 T10B_9 HTTP 200 266ms 결제가 승인되었습니다. | CB=closed buf_failed=2 buf_successful=7 notperm=0
+02:22:40 T10B_10 HTTP 504 228ms 서비스 응답 시간이 초과되었습니다. | CB=open buf_failed=3 buf_successful=7 notperm=0
+02:22:41 T10B_11 HTTP 504 168ms 서비스 응답 시간이 초과되었습니다. | CB=open buf_failed=3 buf_successful=7 notperm=1
+02:22:42 T10B_12 HTTP 504 250ms 서비스 응답 시간이 초과되었습니다. | CB=open buf_failed=3 buf_successful=7 notperm=2
+[CB] open buf_failed=3 buf_successful=7 notperm=2
+[wait] HALF_OPEN 자동 전이 관찰 50s
+[after 50s] half_open buf_failed=0 buf_successful=0 notperm=2
+02:23:32 T10B_h1 HTTP 504 193ms 서비스 응답 시간이 초과되었습니다. | CB=half_open buf_failed=1 buf_successful=0 notperm=2
+02:23:33 T10B_h2 HTTP 200 239ms 결제가 승인되었습니다. | CB=half_open buf_failed=1 buf_successful=1 notperm=2
+02:23:34 T10B_h3 HTTP 200 209ms 결제가 승인되었습니다. | CB=open buf_failed=1 buf_successful=2 notperm=2
+[final] open buf_failed=1 buf_successful=2 notperm=2
+[timeline]
+02:22:31.988 STATE=closed buf_failed=0 buf_successful=0 notperm=0
+02:22:40.862 STATE=open buf_failed=3 buf_successful=7 notperm=0
+02:23:20.981 STATE=half_open buf_failed=0 buf_successful=0 notperm=2
+02:23:34.645 STATE=open buf_failed=1 buf_successful=2 notperm=2
+[logs]
+2026-12-08T11:22:40.587+c14] 7 --- [qr-service] [io-8081-exec-10] c.s.k.q.c.CircuitBreakerAlertConfig      : 서킷브레이커 OPEN: walletClient
+2026-12-08T11:22:41.247+89d] 7 --- [qr-service] [nio-8081-exec-1] com.ssafy.keeping.qr.acl.WalletClient    : 자금 캡처 Fallback 호출: walletId=1, storeId=1, amount=3500, idempotencyKey=8c3bb24b-cd
+2026-12-08T11:22:41.857+124] 7 --- [qr-service] [nio-8081-exec-6] com.ssafy.keeping.qr.acl.WalletClient    : 자금 캡처 Fallback 호출: walletId=1, storeId=1, amount=3500, idempotencyKey=f5901255-28
+2026-12-08T11:23:34.064+cf4] 7 --- [qr-service] [nio-8081-exec-4] c.s.k.q.c.CircuitBreakerAlertConfig      : 서킷브레이커 OPEN: walletClient
+[customerClient CB]
+resilience4j_circuitbreaker_calls_seconds_count{application="qr-service",kind="successful",name="customerClient"} 15
+resilience4j_circuitbreaker_state{application="qr-service",name="customerClient",state="closed"} 1.0
+T10B_DONE

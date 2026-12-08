@@ -1,0 +1,76 @@
+/dev/fd/63: line 20: syntax error: unexpected end of file
+===== T6
+[T6_qr] HTTP 201
+{
+    "success": true,
+    "status": 201,
+    "message": "QR \ud1a0\ud070\uc774 \uc0dd\uc131\ub418\uc5c8\uc2b5\ub2c8\ub2e4.",
+    "data": {
+        "tokenId": "6a029197-3caf-4b87-a3ed-df2f2ab80265",
+        "expiresAt": "2026-12-08T10:32:52.922771138",
+        "ttlSeconds": 60
+    },
+    "timestamp": "2026-12-08T10:31:52.92407402"
+}
+
+[T6_scan] HTTP 200
+{
+    "success": true,
+    "status": 200,
+    "message": "QR \uc2a4\uce94 \uc644\ub8cc. \uc138\uc158 \ud1a0\ud070\uc774 \ubc1c\uae09\ub418\uc5c8\uc2b5\ub2c8\ub2e4.",
+    "data": {
+        "sessionToken": "725e5144-3c78-4567-9c6d-915aa950c7b0",
+        "walletId": 1,
+        "customerId": 1,
+        "bindStoreId": 1,
+        "expiresAt": "2026-12-08T10:34:53.017818065",
+        "ttlSeconds": 180
+    },
+    "timestamp": "2026-12-08T10:31:53.01979953"
+}
+
+[T6_init] HTTP 201
+{
+    "success": true,
+    "status": 201,
+    "message": "\uacb0\uc81c \uc694\uccad\uc774 \uc0dd\uc131\ub418\uc5c8\uc2b5\ub2c8\ub2e4.",
+    "data": {
+        "intentId": "1f1f2a72-5b70-6ea2-bf6a-1f3b467c7026",
+        "storeId": 1,
+        "customerId": 1,
+        "amount": 3500,
+        "status": "PENDING",
+        "createdAt": "2026-12-08T10:31:53.14031628+09:00",
+        "expiresAt": "2026-12-08T10:34:53.14031628+09:00",
+        "approvedAt": null,
+        "declinedAt": null,
+        "canceledAt": null,
+        "completedAt": null,
+        "items": [
+            {
+                "menuId": 1,
+                "name": "\u00eb\u00a9\u201d\u00eb\u2030\u00b41",
+                "unitPrice": 3500,
+                "quantity": 1,
+                "lineTotal": 3500
+            }
+        ]
+    },
+    "timestamp": "2026-12-08T10:31:53.15484446"
+}
+
+[T6] intent=1f1f2a72-5b70-6ea2-bf6a-1f3b467c7026 created=2026-12-08 01:31:53
+[T6] approve at 2026-12-08 01:35:03
+[T6_approve] HTTP 410
+{
+    "success": false,
+    "status": 410,
+    "message": "\uacb0\uc81c \uc694\uccad\uc758 \uc2b9\uc778 \uac00\ub2a5 \uc2dc\uac04\uc774 \ub9cc\ub8cc\ub418\uc5c8\uc2b5\ub2c8\ub2e4.",
+    "data": null,
+    "timestamp": "2026-12-08T10:35:03.343237434"
+}
+
+intent_id	status	expires_at	updated_at
+4	EXPIRED	2026-12-08 10:34:53.140	2026-12-08 10:35:03.335
+[T6] balance=99968500
+T6_DONE

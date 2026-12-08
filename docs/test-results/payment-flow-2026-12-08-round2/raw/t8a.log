@@ -1,0 +1,46 @@
+===== T8-A (monolith 정상, 캡처 응답만 유실)
+[T8A-PRE] balance=99969000
+[T8A] qr=201 scan=200 init=201
+intent=1f1f2aca-5889-6bdf-b805-21abb4dc5bf6
+[T8A_approve] HTTP 504 02:11:15
+{
+    "success": false,
+    "status": 504,
+    "message": "\uc11c\ube44\uc2a4 \uc751\ub2f5 \uc2dc\uac04\uc774 \ucd08\uacfc\ub418\uc5c8\uc2b5\ub2c8\ub2e4.",
+    "data": null,
+    "timestamp": "2026-12-08T11:11:15.667968"
+}
+
+[T8A-5] 직후 상태: 6	UNCERTAIN	0	-	- / balance=99965500
+  +5s 6	ROLLED_BACK	1	?? ?? - txId: 299414	2026-12-08 11:11:18.495 / balance=99969000
+[T8A-logs]
+2026-12-08T11:10:22.863+q.d.i.s.PaymentRecoveryService     : 서버 시작 - 복구 대상 플래그 설정 (다음 @Scheduled 주기에서 실행)
+2026-12-08T11:11:15.610+f12] 8 --- [qr-service] [nio-8081-exec-9] com.ssafy.keeping.qr.acl.WalletClient    : 자금 캡처 Fallback 호출: walletId=1, storeId=1, amount=3500, idempotencyKey=86eb840d-9b6e-3dd1-8eae-792564847b39, error=I/O error on POST request for "http:/
+2026-12-08T11:11:15.614+f12] 8 --- [qr-service] [nio-8081-exec-9] com.ssafy.keeping.qr.acl.WalletClient    : 자금 캡처 Fallback 호출: walletId=1, storeId=1, amount=3500, idempotencyKey=86eb840d-9b6e-3dd1-8eae-792564847b39, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:11:15.646+f12] 8 --- [qr-service] [nio-8081-exec-9] c.s.k.q.d.i.service.IntentStatusUpdater  : Intent UNCERTAIN 상태로 변경 (별도 트랜잭션): intentId=6, reason=TIMEOUT
+2026-12-08T11:11:15.661+f12] 8 --- [qr-service] [nio-8081-exec-9] c.s.k.q.d.intent.service.FundsService    : 자금 캡처 타임아웃/서킷 오픈 - UNCERTAIN 상태로 변경: intentId=6, reason=TIMEOUT
+2026-12-08T11:11:15.662+f12] 8 --- [qr-service] [nio-8081-exec-9] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_PHASE] phase=FUNDS intentId=6 elapsedMs=134 uncertain=true sufficient=false
+2026-12-08T11:11:15.662+f12] 8 --- [qr-service] [nio-8081-exec-9] c.s.k.q.d.i.s.PaymentIntentService       : [APPROVE_ORPHAN] intentId=6 reason=FUNDS_UNCERTAIN
+2026-12-08T11:11:18.333+07f] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 복구 대상 1건 발견
+2026-12-08T11:11:18.368+07f] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 시작: intentId=6, retryCount=1, idempotencyKey=86eb840d-9b6e-3dd1-8eae-792564847b39
+2026-12-08T11:11:18.408+07f] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 캡처 완료 확인 - 환불 진행: intentId=6, txId=299413
+2026-12-08T11:11:18.487+07f] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 환불 처리 완료 (복구): walletId=1, storeId=1, amount=3500, idempotencyKey=76d016ae-1d62-35e1-aa0c-3835a430178e
+2026-12-08T11:11:18.487+07f] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 환불 완료: intentId=6, refundTxId=299414
+2026-12-08T11:11:18.495+07f] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 복구 결과 저장 완료: intentId=6, fromStatus=ROLLED_BACK
+[T8A-mono]
+2026-12-08T11:11:15.600+--- [monolith] [nio-8080-exec-9] c.s.k.d.i.service.InternalWalletService  : 자금 캡처 완료: walletId=1, storeId=1, amount=3500, txId=299413
+2026-12-08T11:11:15.659+--- [monolith] [nio-8080-exec-9] c.s.k.g.e.h.GlobalExceptionHandler       : Unexpected error at /internal/wallets/1/stores/1/capture: ServletOutputStream failed to flush: java.io.IOException: Connection reset by peer
+2026-12-08T11:11:18.395+--- [monolith] [nio-8080-exec-1] c.s.k.d.i.s.InternalPaymentService       : 복구 선점 실패 (기존 행): captureKey=86eb840d-9b6e-3dd1-8eae-792564847b39, status=DONE
+2026-12-08T11:11:18.454+--- [monolith] [nio-8080-exec-4] c.s.k.d.i.service.InternalWalletService  : 환불 완료: walletId=1, storeId=1, amount=3500, refundTxId=299414, originalTxId=299413, reason=UNCERTAIN 상태 자동 복구
+transaction_id	transaction_type	amount	ref_tx_id	created_at
+299414	REFUND	3500	NULL	2026-12-08 11:11:18.441376
+299413	USE	3500	NULL	2026-12-08 11:11:15.583868
+299412	USE	3500	NULL	2026-12-08 11:07:39.122469
+move_id	lot_id	delta	transaction_id
+199415	100002	500	299414
+199414	1	3000	299414
+199413	1	-3000	299413
+lot_id	amount_total	amount_remaining	acquired_at	lot_status
+100001	2000	0	2025-01-01 00:00:00.000000	ACTIVE
+100002	2000	500	2025-06-01 00:00:00.000000	ACTIVE
+1	100000000	99968500	2026-08-22 10:35:14.873873	ACTIVE

@@ -1,0 +1,3 @@
+2026-12-08T10:31:32.109+09:00  INFO [monolith,6b175df337fdcd43254fb6387e95b7ee,633478ee06a93aa6] 7 --- [monolith] [nio-8080-exec-3] c.s.k.d.i.service.InternalWalletService  : 자금 캡처 완료: walletId=1, storeId=1, amount=3500, txId=299408
+2026-12-08T10:31:39.800+09:00  INFO [monolith,6b175dfba57da6515d6e4652b8b28bee,0e71408aa97e62af] 7 --- [monolith] [nio-8080-exec-9] c.s.k.d.i.service.InternalWalletService  : 자금 캡처 완료: walletId=1, storeId=1, amount=3500, txId=299409
+2026-12-08T10:31:39.829+09:00  INFO [monolith,6b175dfb1e5cfe3ee4d183da62dfa9dd,375ad143f93237ba] 7 --- [monolith] [nio-8080-exec-2] c.s.k.d.i.service.InternalWalletService  : 멱등성 재생: idempotencyKey=377e9e48-4f57-3781-8741-6d23232e1fe5

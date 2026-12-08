@@ -1,0 +1,7 @@
+resilience4j_circuitbreaker_buffered_calls{application="qr-service",kind="failed",name="walletClient"} 2.0
+resilience4j_circuitbreaker_buffered_calls{application="qr-service",kind="successful",name="walletClientRecovery"} 2.0
+resilience4j_circuitbreaker_calls_seconds_count{application="qr-service",kind="failed",name="walletClient"} 2
+resilience4j_circuitbreaker_calls_seconds_count{application="qr-service",kind="failed",name="walletClientRecovery"} 6
+resilience4j_circuitbreaker_calls_seconds_count{application="qr-service",kind="successful",name="walletClientRecovery"} 4
+resilience4j_circuitbreaker_state{application="qr-service",name="walletClient",state="closed"} 1.0
+resilience4j_circuitbreaker_state{application="qr-service",name="walletClientRecovery",state="half_open"} 1.0

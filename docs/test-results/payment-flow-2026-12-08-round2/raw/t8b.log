@@ -1,0 +1,73 @@
+===== T8-B (UNCERTAIN 직후 monolith 중단 → 재시작)
+[T8B-PRE] balance=99969000
+[T8B] qr=201 scan=200 init=201
+intent=1f1f2acb-939a-67b0-b805-21abb4dc5bf6 id=7
+[T8B_approve] HTTP 504 02:11:49
+{
+    "success": false,
+    "status": 504,
+    "message": "\uc11c\ube44\uc2a4 \uc751\ub2f5 \uc2dc\uac04\uc774 \ucd08\uacfc\ub418\uc5c8\uc2b5\ub2c8\ub2e4.",
+    "data": null,
+    "timestamp": "2026-12-08T11:11:49.319233865"
+}
+
+[T8B-5] 직후: 7	UNCERTAIN	0	-	- / balance=99965500
+[T8B-3] monolith stop at 02:11:49.562
+keeping-monolith
+stopped at 02:11:54.920: 7	UNCERTAIN	0	-	-
+  down+10s 7	UNCERTAIN	1	-	-
+  down+20s 7	UNCERTAIN	1	-	-
+  down+30s 7	UNCERTAIN	3	-	-
+[T8B-7] monolith start at 02:12:25
+keeping-monolith
+  [1] 02:12:35 monolith=DOWN  7	UNCERTAIN	4	-	-
+  [2] 02:12:46 monolith=DOWN  7	UNCERTAIN	5	-	-
+  [3] 02:12:56 monolith=UP  7	UNCERTAIN	6	-	-
+  after-up +5s 7	ROLLED_BACK	7	ED9998EBB68820EC9984EBA38C202D20747849643A20323939343136	2026-12-08 11:12:58.958
+[T8B-9] final 7	ROLLED_BACK	7	ED9998EBB68820EC9984EBA38C202D20747849643A20323939343136	2026-12-08 11:12:58.958 / balance=99969000
+[T8B-10]
+2026-12-08T11:12:21.406+224] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 실패: intentId=7, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:12:21.414+7bf] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 복구 대상 1건 발견
+2026-12-08T11:12:21.427+7bf] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 시작: intentId=7, retryCount=3, idempotencyKey=4118939d-8ebc-3a55-b590-2cd97122a063
+2026-12-08T11:12:21.428+7bf] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=CircuitBreaker 'walletClientRecov
+2026-12-08T11:12:23.429+7bf] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=CircuitBreaker 'walletClientRecov
+2026-12-08T11:12:25.430+7bf] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=CircuitBreaker 'walletClientRecov
+2026-12-08T11:12:25.430+7bf] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:12:25.430+7bf] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 실패: intentId=7, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:12:28.331+d2f] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 복구 대상 1건 발견
+2026-12-08T11:12:28.355+d2f] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 시작: intentId=7, retryCount=4, idempotencyKey=4118939d-8ebc-3a55-b590-2cd97122a063
+2026-12-08T11:12:28.356+d2f] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=CircuitBreaker 'walletClientRecov
+2026-12-08T11:12:30.357+d2f] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=CircuitBreaker 'walletClientRecov
+2026-12-08T11:12:32.358+d2f] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=CircuitBreaker 'walletClientRecov
+2026-12-08T11:12:32.359+d2f] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:12:32.361+d2f] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 실패: intentId=7, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:12:38.332+c19] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 복구 대상 1건 발견
+2026-12-08T11:12:38.355+c19] 8 --- [qr-service] [   scheduling-1] c.s.k.qr.common.alert.SlackAlertService  : Slack webhook URL이 설정되지 않아 알림을 건너뜁니다: ⚠️ [RECOVERY_WARNING] 복구 재시도 5회 이상
+2026-12-08T11:12:38.356+c19] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 시작: intentId=7, retryCount=5, idempotencyKey=4118939d-8ebc-3a55-b590-2cd97122a063
+2026-12-08T11:12:38.361+c19] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=I/O error on POST request for "ht
+2026-12-08T11:12:40.364+c19] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=I/O error on POST request for "ht
+2026-12-08T11:12:42.370+c19] 8 --- [qr-service] [   scheduling-1] c.s.k.q.c.CircuitBreakerAlertConfig      : 서킷브레이커 OPEN: walletClientRecovery
+• 대상: walletClientRecove
+2026-12-08T11:12:42.374+c19] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=I/O error on POST request for "ht
+2026-12-08T11:12:42.374+c19] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:12:42.375+c19] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 실패: intentId=7, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:12:48.353+ee3] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 복구 대상 1건 발견
+2026-12-08T11:12:48.385+ee3] 8 --- [qr-service] [   scheduling-1] c.s.k.qr.common.alert.SlackAlertService  : Slack webhook URL이 설정되지 않아 알림을 건너뜁니다: ⚠️ [RECOVERY_WARNING] 복구 재시도 5회 이상
+2026-12-08T11:12:48.386+ee3] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 시작: intentId=7, retryCount=6, idempotencyKey=4118939d-8ebc-3a55-b590-2cd97122a063
+2026-12-08T11:12:48.386+ee3] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=CircuitBreaker 'walletClientRecov
+2026-12-08T11:12:50.389+ee3] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=CircuitBreaker 'walletClientRecov
+2026-12-08T11:12:52.393+ee3] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=CircuitBreaker 'walletClientRecov
+2026-12-08T11:12:52.394+ee3] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=4118939d-8ebc-3a55-b590-2cd97122a063, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:12:52.395+ee3] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 실패: intentId=7, error=지갑 서비스가 일시적으로 이용 불가합니다.
+2026-12-08T11:12:58.332+081] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 복구 대상 1건 발견
+2026-12-08T11:12:58.345+081] 8 --- [qr-service] [   scheduling-1] c.s.k.qr.common.alert.SlackAlertService  : Slack webhook URL이 설정되지 않아 알림을 건너뜁니다: ⚠️ [RECOVERY_WARNING] 복구 재시도 5회 이상
+2026-12-08T11:12:58.346+081] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 복구 시작: intentId=7, retryCount=7, idempotencyKey=4118939d-8ebc-3a55-b590-2cd97122a063
+2026-12-08T11:12:58.677+081] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 캡처 완료 확인 - 환불 진행: intentId=7, txId=299415
+2026-12-08T11:12:58.954+081] 8 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 환불 처리 완료 (복구): walletId=1, storeId=1, amount=3500, idempotencyKey=dcc68f05-c586-33f4-aa19-62b7e39ef9fc
+2026-12-08T11:12:58.954+081] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 결제 환불 완료: intentId=7, refundTxId=299416
+2026-12-08T11:12:58.958+081] 8 --- [qr-service] [   scheduling-1] c.s.k.q.d.i.s.PaymentRecoveryService     : 복구 결과 저장 완료: intentId=7, fromStatus=ROLLED_BACK
+transaction_id	transaction_type	amount	created_at
+299416	REFUND	3500	2026-12-08 11:12:58.820392
+299415	USE	3500	2026-12-08 11:11:49.259597
+299414	REFUND	3500	2026-12-08 11:11:18.441376
+T8B_DONE

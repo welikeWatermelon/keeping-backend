@@ -1,0 +1,40 @@
+===== T10
+[T10-PRE] balance=99969000 CB=closed buf_failed=0 buf_successful=0 notperm=0
+[T10-2] 02:18:03 row lock held (conn=)
+[T10-3] 연속 approve
+02:18:08 T10_f1 HTTP 504 3585ms 서비스 응답 시간이 초과되었습니다. | CB=closed buf_failed=1 buf_successful=0 notperm=0
+02:18:12 T10_f2 HTTP 504 3179ms 서비스 응답 시간이 초과되었습니다. | CB=closed buf_failed=2 buf_successful=0 notperm=0
+02:18:16 T10_f3 HTTP 504 3271ms 서비스 응답 시간이 초과되었습니다. | CB=closed buf_failed=3 buf_successful=0 notperm=0
+02:18:19 T10_f4 HTTP 504 3170ms 서비스 응답 시간이 초과되었습니다. | CB=closed buf_failed=4 buf_successful=0 notperm=0
+02:18:23 T10_f5 HTTP 504 3167ms 서비스 응답 시간이 초과되었습니다. | CB=closed buf_failed=5 buf_successful=0 notperm=0
+02:18:27 T10_f6 HTTP 504 3401ms 서비스 응답 시간이 초과되었습니다. | CB=closed buf_failed=6 buf_successful=0 notperm=0
+02:18:31 T10_f7 HTTP 504 3230ms 서비스 응답 시간이 초과되었습니다. | CB=closed buf_failed=7 buf_successful=0 notperm=0
+02:18:34 T10_f8 HTTP 504 3171ms 서비스 응답 시간이 초과되었습니다. | CB=closed buf_failed=8 buf_successful=0 notperm=0
+02:18:38 T10_f9 HTTP 504 3200ms 서비스 응답 시간이 초과되었습니다. | CB=closed buf_failed=9 buf_successful=0 notperm=0
+02:18:42 T10_f10 HTTP 504 3156ms 서비스 응답 시간이 초과되었습니다. | CB=open buf_failed=10 buf_successful=0 notperm=0
+  >>> CB OPEN 감지 02:18:42
+  (38초 경과 — 락 해제)
+[T10-5] 02:18:42 row lock released
+[T10-6] waitDuration 대기 42s
+[T10-6] HALF_OPEN 시험 호출
+02:19:25 T10_h1 HTTP 200 368ms 결제가 승인되었습니다. | CB=half_open buf_failed=0 buf_successful=1 notperm=0
+02:19:26 T10_h2 HTTP 200 422ms 결제가 승인되었습니다. | CB=half_open buf_failed=0 buf_successful=2 notperm=0
+02:19:27 T10_h3 HTTP 200 274ms 결제가 승인되었습니다. | CB=closed buf_failed=0 buf_successful=0 notperm=0
+  >>> CB CLOSED 복귀 02:19:27
+[T10-7] CB timeline:
+02:18:02.802 STATE=closed buf_failed=0 buf_successful=0 notperm=0
+02:18:43.318 STATE=open buf_failed=10 buf_successful=0 notperm=0
+02:19:23.331 STATE=half_open buf_failed=0 buf_successful=0 notperm=0
+[T10-logs]
+2026-12-08T11:18:42.260+acf] 7 --- [qr-service] [nio-8081-exec-6] c.s.k.q.c.CircuitBreakerAlertConfig      : 서킷브레이커 OPEN: walletClient
+2026-12-08T11:18:42.260+acf] 7 --- [qr-service] [nio-8081-exec-6] c.s.k.qr.common.alert.SlackAlertService  : Slack webhook URL이 설정되지 않아 알림을 건너뜁니다: ⚡ [CIRCUIT_BREAKER_OPEN
+2026-12-08T11:19:03.013+ad3] 7 --- [qr-service] [   scheduling-1] c.s.k.q.c.CircuitBreakerAlertConfig      : 서킷브레이커 OPEN: walletClientRecovery
+2026-12-08T11:19:03.014+ad3] 7 --- [qr-service] [   scheduling-1] c.s.k.qr.common.alert.SlackAlertService  : Slack webhook URL이 설정되지 않아 알림을 건너뜁니다: ⚡ [CIRCUIT_BREAKER_OPEN
+2026-12-08T11:19:03.017+ad3] 7 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 환불 처리 (복구) Fallback 호출: walletId=1, storeId=1, amount=3500, i
+2026-12-08T11:19:05.017+ad3] 7 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 환불 처리 (복구) Fallback 호출: walletId=1, storeId=1, amount=3500, i
+2026-12-08T11:19:07.018+ad3] 7 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 환불 처리 (복구) Fallback 호출: walletId=1, storeId=1, amount=3500, i
+2026-12-08T11:19:07.052+cc1] 7 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=35116ec9-d220-329
+2026-12-08T11:19:09.052+cc1] 7 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=35116ec9-d220-329
+2026-12-08T11:19:11.053+cc1] 7 --- [qr-service] [   scheduling-1] com.ssafy.keeping.qr.acl.WalletClient    : 복구 선점 Fallback 호출: customerId=1, captureKey=35116ec9-d220-329
+balance(now)=99958500
+T10_DONE
