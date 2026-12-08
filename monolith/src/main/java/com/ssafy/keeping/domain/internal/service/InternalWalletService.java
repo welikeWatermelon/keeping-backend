@@ -461,6 +461,7 @@ public class InternalWalletService {
                 .store(store)
                 .transactionType(TransactionType.REFUND)
                 .amount(amount)
+                .refTransaction(originalTx)
                 .build());
 
     // 6. lot 복원

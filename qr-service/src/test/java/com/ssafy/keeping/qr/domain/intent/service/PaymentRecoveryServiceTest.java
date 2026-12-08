@@ -22,6 +22,8 @@ import com.ssafy.keeping.qr.common.exception.ErrorCode;
 import com.ssafy.keeping.qr.domain.intent.constant.PaymentStatus;
 import com.ssafy.keeping.qr.domain.intent.model.PaymentIntent;
 import com.ssafy.keeping.qr.domain.intent.repository.PaymentIntentRepository;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.LocalDateTime;
@@ -49,13 +51,15 @@ class PaymentRecoveryServiceTest {
     walletClient = mock(WalletClient.class);
     transactionTemplate = mock(TransactionTemplate.class);
     meterRegistry = new SimpleMeterRegistry();
+    CircuitBreakerRegistry cbRegistry = CircuitBreakerRegistry.ofDefaults();
     service =
         new PaymentRecoveryService(
             paymentIntentRepository,
             walletClient,
             transactionTemplate,
             meterRegistry,
-            mock(AlertService.class));
+            mock(AlertService.class),
+            cbRegistry);
 
     // TransactionTemplate.executeWithoutResult: 인자 Consumer를 즉시 실행하도록 stub
     doAnswer(

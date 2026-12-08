@@ -9,6 +9,8 @@ import com.ssafy.keeping.qr.common.alert.AlertService;
 import com.ssafy.keeping.qr.domain.intent.constant.PaymentStatus;
 import com.ssafy.keeping.qr.domain.intent.model.PaymentIntent;
 import com.ssafy.keeping.qr.domain.intent.repository.PaymentIntentRepository;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PostConstruct;
 import java.time.LocalDateTime;
@@ -33,6 +35,7 @@ public class PaymentRecoveryService {
   private final TransactionTemplate transactionTemplate;
   private final MeterRegistry meterRegistry;
   private final AlertService alertService;
+  private final CircuitBreakerRegistry circuitBreakerRegistry;
 
   private static final String RECOVERY_COUNTER = "payment_recovery_attempts_total";
 
@@ -111,8 +114,21 @@ public class PaymentRecoveryService {
   public void recoverSinglePayment(PaymentIntent intent) {
     Long intentId = intent.getIntentId();
 
-    // retryCount 증가 (별도 트랜잭션)
-    int currentRetryCount = incrementRetryCount(intentId);
+    // CB OPEN 상태면 retryCount를 동결하여 예산 낭비 방지
+    CircuitBreaker recoveryCb =
+        circuitBreakerRegistry.circuitBreaker("walletClientRecovery");
+    boolean cbOpen = recoveryCb.getState() == CircuitBreaker.State.OPEN;
+
+    int currentRetryCount;
+    if (cbOpen) {
+      currentRetryCount = intent.getRetryCount();
+      log.info(
+          "Recovery CB OPEN — retryCount 동결: intentId={}, retryCount={}",
+          intentId,
+          currentRetryCount);
+    } else {
+      currentRetryCount = incrementRetryCount(intentId);
+    }
 
     // 복구 재시도 5회 이상 경고
     if (currentRetryCount >= 5 && intent.getStatus() == PaymentStatus.UNCERTAIN) {
